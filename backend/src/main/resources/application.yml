@@ -1,0 +1,28 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:smartcampus;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+  h2:
+    console:
+      enabled: true
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID:demo-client-id}
+            client-secret: ${GOOGLE_CLIENT_SECRET:demo-client-secret}
+            scope: openid,profile,email
+
+server:
+  port: 8094
+
+app:
+  cors:
+    allowed-origins: http://localhost:5173

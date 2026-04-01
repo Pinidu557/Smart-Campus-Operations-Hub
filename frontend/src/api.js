@@ -1,0 +1,18 @@
+const API_URL = "http://localhost:8094/api";
+
+export async function api(path, options = {}, email) {
+  const res = await fetch(`${API_URL}${path}`, {
+    headers: {
+      "Content-Type": "application/json",
+      ...(email ? { "X-User-Email": email } : {}),
+      ...(options.headers || {}),
+    },
+    ...options,
+  });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({ message: "Request failed" }));
+    throw new Error(body.message || "Request failed");
+  }
+  if (res.status === 204) return null;
+  return res.json();
+}

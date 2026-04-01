@@ -1,0 +1,10 @@
+package com.sliit.smartcampus.dto;
+import com.sliit.smartcampus.domain.PriorityLevel;
+import jakarta.validation.constraints.*;
+public record TicketRequest(
+  @NotNull Long resourceId,
+  @NotBlank String category,
+  @NotBlank String description,
+  @NotNull PriorityLevel priority,
+  @NotBlank String preferredContact
+) {}
