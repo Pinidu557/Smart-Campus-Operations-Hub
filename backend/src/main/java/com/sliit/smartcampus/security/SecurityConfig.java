@@ -23,19 +23,11 @@ public class SecurityConfig {
             .cors(Customizer.withDefaults())
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/h2-console/**").permitAll()
-                .requestMatchers("/api/auth/**").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/resources/**").authenticated()
-                .requestMatchers("/api/notifications/**").authenticated()
-                .requestMatchers(HttpMethod.POST, "/api/resources/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/api/resources/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.DELETE, "/api/resources/**").hasRole("ADMIN")
-                .requestMatchers("/api/bookings/**").authenticated()
-                .requestMatchers("/api/tickets/**").authenticated()
+                .requestMatchers("/api/**").permitAll()
                 .anyRequest().authenticated())
             .headers(headers -> headers.frameOptions(frame -> frame.disable()))
             .formLogin(login -> login.disable())
-            .httpBasic(Customizer.withDefaults())
-            .oauth2Login(Customizer.withDefaults());
+            .httpBasic(Customizer.withDefaults());
         return http.build();
     }
 
