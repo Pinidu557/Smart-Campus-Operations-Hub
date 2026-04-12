@@ -6,6 +6,8 @@ import ResourcesPage from './pages/ResourcesPage';
 import BookingsPage from './pages/BookingsPage';
 import TicketsPage from './pages/TicketsPage';
 import NotificationsPage from './pages/NotificationsPage';
+import StudentHomePage from './pages/StudentHomePage';
+import { LogIn } from 'lucide-react';
 
 export const AppContext = React.createContext(null);
 
@@ -27,9 +29,28 @@ export default function App() {
   if (!user) {
     return (
       <AppContext.Provider value={value}>
-        <Routes>
-          <Route path="*" element={<LoginPage />} />
-        </Routes>
+        <div className="public-layout">
+          <nav className="public-nav">
+            <div className="container">
+              <Link to="/" className="logo">Smart Campus Hub</Link>
+              <div className="nav-links">
+                <Link to="/">Home</Link>
+                <Link to="/">AboutUS</Link>
+                <Link to="/">ContactUS</Link>
+                <div className="login-container">
+                   <Link to="/login" className="login-btn">Login</Link>
+                   <LogIn/>
+                </div>
+               
+              </div>
+            </div>
+          </nav>
+          <Routes>
+            <Route path="/" element={<StudentHomePage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </div>
       </AppContext.Provider>
     );
   }
