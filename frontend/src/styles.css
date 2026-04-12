@@ -918,3 +918,158 @@ textarea {
     transform: rotate(360deg);
   }
 }
+
+/* Student Contact Us Page */
+.student-contact-page {
+  min-height: 100vh;
+  background: #f4f7fb;
+  display: flex;
+  flex-direction: column;
+
+}
+
+.student-contact-hero {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  padding: 4rem 2rem;
+  text-align: center;
+  color: white;
+}
+
+.student-contact-hero h1 {
+  font-size: 3rem;
+  margin: 0 0 1rem 0;
+  color: white;
+}
+
+.student-contact-hero p {
+  font-size: 1.25rem;
+  opacity: 0.95;
+  margin: 0;
+}
+
+.student-contact-content {
+  flex: 1;
+  padding: 4rem 2rem;
+}
+
+.student-contact-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 8rem;
+  align-items: start;
+}
+
+.student-contact-info h2 {
+  font-size: 2rem;
+  margin-bottom: 1rem;
+  color: #0f172a;
+}
+
+.student-contact-info>p {
+  font-size: 1.125rem;
+  line-height: 1.8;
+  color: #475569;
+  margin-bottom: 2rem;
+}
+
+.student-contact-details {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.student-contact-item {
+  display: flex;
+  gap: 1rem;
+  align-items: start;
+}
+
+.student-contact-icon {
+  background: rgb(235, 251, 243);
+  color: #059669;
+  padding: 1rem;
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+
+.student-contact-item h3 {
+  font-size: 1.25rem;
+  margin-bottom: 0.5rem;
+  color: #0f172a;
+}
+
+.student-contact-item p {
+  color: #64748b;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.student-contact-form-wrapper {
+  background: white;
+  padding: 2.5rem;
+  border-radius: 20px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+}
+
+.student-contact-form-wrapper h2 {
+  font-size: 2rem;
+  margin-bottom: 2rem;
+  color: #0f172a;
+}
+
+.student-contact-form .form-group {
+  margin-bottom: 1.5rem;
+}
+
+.student-contact-form label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.student-contact-form input,
+.student-contact-form textarea {
+  width: 100%;
+  padding: 0.875rem;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  border-radius: 12px;
+  font-size: 1rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.student-contact-form input:focus,
+.student-contact-form textarea:focus {
+  outline: none;
+  border-color: #059669;
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1);
+  background: white;
+}
+
+.student-contact-form textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.student-contact-submit {
+  width: 100%;
+  padding: 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  background: #059669;
+  color: white;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.student-contact-submit:hover {
+  background: #047857;
+
+}
