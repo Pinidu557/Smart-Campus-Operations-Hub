@@ -1,8 +1,24 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { AppContext } from '../App';
 import { api } from '../api';
+import { AlertCircle, Clock, User, FileText, Image as ImageIcon, MessageSquare, Check, X, Trash2, ChevronDown, ChevronUp } from 'lucide-react';
 
 const emptyForm = { resourceId: '', category: '', description: '', priority: 'MEDIUM', preferredContact: '', imageAttachments: [] };
+
+const priorityColors = {
+  LOW: '#10b981',
+  MEDIUM: '#f59e0b',
+  HIGH: '#f97316',
+  CRITICAL: '#ef4444'
+};
+
+const statusColors = {
+  OPEN: '#3b82f6',
+  IN_PROGRESS: '#8b5cf6',
+  RESOLVED: '#10b981',
+  CLOSED: '#6b7280',
+  REJECTED: '#ef4444'
+};
 
 export default function TicketsPage() {
   const { user } = useContext(AppContext);
@@ -12,6 +28,7 @@ export default function TicketsPage() {
   const [comments, setComments] = useState({});
   const [newComments, setNewComments] = useState({});
   const [rejectionReason, setRejectionReason] = useState('');
+  const [expandedTickets, setExpandedTickets] = useState({});
 
   useEffect(() => { load(); }, []);
   const load = async () => {
@@ -79,93 +96,281 @@ export default function TicketsPage() {
     load();
   };
 
+  const toggleTicketExpansion = (ticketId) => {
+    setExpandedTickets(prev => ({ ...prev, [ticketId]: !prev[ticketId] }));
+  };
+
   return (
-    <div>
-      <h1>Tickets</h1>
-      <div className="grid two">
-        <form className="card" onSubmit={createTicket}>
-          <h3>Create incident ticket</h3>
-          <select value={form.resourceId} onChange={(e) => setForm({ ...form, resourceId: e.target.value })} required>
-            <option value="">Select resource</option>
-            {resources.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
-          </select>
-          <input placeholder="Category" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} required />
-          <textarea placeholder="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} required />
-          <select value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value })}>
-            <option>LOW</option><option>MEDIUM</option><option>HIGH</option><option>CRITICAL</option>
-          </select>
-          <input placeholder="Preferred contact" value={form.preferredContact} onChange={(e) => setForm({ ...form, preferredContact: e.target.value })} required />
-          <div>
-            <label>Image Attachments (up to 3):</label>
-            <input type="file" accept="image/*" multiple onChange={handleImageUpload} />
-          </div>
-          <button type="submit">Create ticket</button>
-        </form>
-        <div className="card">
-          <h3>Ticket list</h3>
-          {tickets.map(t => (
-            <div className="list-item" key={t.id}>
-              <strong>#{t.id} - {t.category}</strong>
-              <p>{t.description}</p>
-              <p>Status: {t.status} | Priority: {t.priority}</p>
-              <p>Assigned: {t.assignedTo?.fullName || 'Not assigned'}</p>
-              {t.resolutionNotes && <p>Resolution Notes: {t.resolutionNotes}</p>}
-              {(t.imageAttachment1 || t.imageAttachment2 || t.imageAttachment3) && (
-                <div>
-                  <p>Attachments:</p>
-                  {t.imageAttachment1 && <img src={t.imageAttachment1} alt="Attachment 1" style={{ maxWidth: '100px', maxHeight: '100px', margin: '5px' }} />}
-                  {t.imageAttachment2 && <img src={t.imageAttachment2} alt="Attachment 2" style={{ maxWidth: '100px', maxHeight: '100px', margin: '5px' }} />}
-                  {t.imageAttachment3 && <img src={t.imageAttachment3} alt="Attachment 3" style={{ maxWidth: '100px', maxHeight: '100px', margin: '5px' }} />}
+    <div className="tickets-page">
+      <div className="tickets-header">
+        <div className="tickets-header-content">
+          <h1 className="tickets-title">
+            {/* <AlertCircle size={32} className="tickets-title-icon" /> */}
+            Incident Tickets
+          </h1>
+          <p className="tickets-subtitle">Create and manage maintenance tickets</p>
+        </div>
+      </div>
+
+      <div className="tickets-grid">
+        <div className="tickets-form-section">
+          <form className="tickets-form-card" onSubmit={createTicket}>
+            <h3 className="tickets-form-title">
+              {/* <FileText size={20} className="tickets-form-icon" /> */}
+              Create New Ticket
+            </h3>
+            
+            <div className="form-group">
+              <label className="form-label">Resource *</label>
+              <select 
+                className="form-select" 
+                value={form.resourceId} 
+                onChange={(e) => setForm({ ...form, resourceId: e.target.value })} 
+                required
+              >
+                <option value="">Select resource</option>
+                {resources.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
+              </select>
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Category *</label>
+              <input 
+                className="form-input" 
+                placeholder="e.g., Equipment, Software, Network" 
+                value={form.category} 
+                onChange={(e) => setForm({ ...form, category: e.target.value })} 
+                required 
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Description *</label>
+              <textarea 
+                className="form-textarea" 
+                placeholder="Describe the issue in detail..." 
+                value={form.description} 
+                onChange={(e) => setForm({ ...form, description: e.target.value })} 
+                required 
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Priority</label>
+              <select 
+                className="form-select" 
+                value={form.priority} 
+                onChange={(e) => setForm({ ...form, priority: e.target.value })}
+              >
+                <option value="LOW">LOW</option>
+                <option value="MEDIUM">MEDIUM</option>
+                <option value="HIGH">HIGH</option>
+                <option value="CRITICAL">CRITICAL</option>
+              </select>
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Preferred Contact *</label>
+              <input 
+                className="form-input" 
+                placeholder="Email or phone number" 
+                value={form.preferredContact} 
+                onChange={(e) => setForm({ ...form, preferredContact: e.target.value })} 
+                required 
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">
+                <ImageIcon size={16} style={{ marginRight: '8px' }} />
+                Image Attachments (up to 3)
+              </label>
+              <input 
+                className="form-file-input" 
+                type="file" 
+                accept="image/*" 
+                multiple 
+                onChange={handleImageUpload} 
+              />
+              {form.imageAttachments.length > 0 && (
+                <div className="image-previews">
+                  {form.imageAttachments.map((img, idx) => (
+                    <img key={idx} src={img} alt={`Preview ${idx + 1}`} className="image-preview" />
+                  ))}
                 </div>
               )}
-              <div className="row gap">
-                {user.role === 'TECHNICIAN' && !t.assignedTo && <button onClick={() => assignSelf(t.id)}>Assign to me</button>}
-                {(user.role === 'TECHNICIAN' || user.role === 'ADMIN') && <>
-                  <button onClick={() => updateStatus(t.id, 'IN_PROGRESS')}>In Progress</button>
-                  <button onClick={() => updateStatus(t.id, 'RESOLVED')}>Resolve</button>
-                  <button onClick={() => updateStatus(t.id, 'CLOSED')}>Close</button>
-                  {user.role === 'ADMIN' && (
-                    <>
-                      <button onClick={() => updateStatus(t.id, 'REJECTED')}>Reject</button>
-                      <input 
-                        placeholder="Rejection reason" 
-                        value={rejectionReason} 
-                        onChange={(e) => setRejectionReason(e.target.value)} 
-                        style={{ width: '200px' }}
-                      />
-                    </>
-                  )}
-                </>}
+            </div>
+
+            <button type="submit" className="tickets-submit-btn">
+              {/* <AlertCircle size={18} /> */}
+              Create Ticket
+            </button>
+          </form>
+        </div>
+
+        <div className="tickets-list-section">
+          <div className="tickets-list-card">
+            <h3 className="tickets-list-title">
+              <FileText size={20} className="tickets-list-icon" />
+              Your Tickets
+            </h3>
+            
+            {tickets.length === 0 ? (
+              <div className="tickets-empty">
+                <AlertCircle size={48} className="tickets-empty-icon" />
+                <p>No tickets found</p>
               </div>
-              <div style={{ marginTop: '1rem' }}>
-                <h4>Comments</h4>
-                <div style={{ marginBottom: '0.5rem' }}>
-                  <input 
-                    placeholder="Add a comment..." 
-                    value={newComments[t.id] || ''} 
-                    onChange={(e) => setNewComments(prev => ({ ...prev, [t.id]: e.target.value }))}
-                    style={{ width: '70%' }}
-                  />
-                  <button onClick={() => addComment(t.id)}>Add</button>
-                </div>
-                {comments[t.id]?.map(c => (
-                  <div key={c.id} style={{ padding: '0.5rem', background: '#f9fafb', margin: '0.25rem 0', borderRadius: '5px' }}>
-                    <strong>{c.author?.fullName}</strong>: {c.content}
-                    {(c.author?.id === user.id || user.role === 'ADMIN') && (
-                      <div style={{ marginTop: '0.25rem' }}>
-                        {c.author?.id === user.id && (
-                          <>
-                            <button onClick={() => updateComment(t.id, c.id, prompt('Edit comment:', c.content))}>Edit</button>
-                            <button onClick={() => deleteComment(t.id, c.id)}>Delete</button>
-                          </>
+            ) : (
+              <div className="tickets-list">
+                {tickets.map(t => (
+                  <div key={t.id} className="ticket-card">
+                    <div className="ticket-header" onClick={() => toggleTicketExpansion(t.id)}>
+                      <div className="ticket-header-left">
+                        <span className="ticket-id">#{t.id}</span>
+                        <span className="ticket-category">{t.category}</span>
+                      </div>
+                      <div className="ticket-header-right">
+                        <span 
+                          className="ticket-status-badge" 
+                          style={{ backgroundColor: statusColors[t.status] }}
+                        >
+                          {t.status}
+                        </span>
+                        <span 
+                          className="ticket-priority-badge" 
+                          style={{ backgroundColor: priorityColors[t.priority] }}
+                        >
+                          {t.priority}
+                        </span>
+                        {expandedTickets[t.id] ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
+                      </div>
+                    </div>
+
+                    {expandedTickets[t.id] && (
+                      <div className="ticket-details">
+                        <p className="ticket-description">{t.description}</p>
+                        
+                        <div className="ticket-meta">
+                          <div className="ticket-meta-item">
+                            <User size={16} className="ticket-meta-icon" />
+                            <span>Assigned: {t.assignedTo?.fullName || 'Not assigned'}</span>
+                          </div>
+                        </div>
+
+                        {t.resolutionNotes && (
+                          <div className="ticket-resolution">
+                            <strong>Resolution Notes:</strong> {t.resolutionNotes}
+                          </div>
                         )}
+
+                        {(t.imageAttachment1 || t.imageAttachment2 || t.imageAttachment3) && (
+                          <div className="ticket-attachments">
+                            <h4>Attachments</h4>
+                            <div className="ticket-attachments-grid">
+                              {t.imageAttachment1 && <img src={t.imageAttachment1} alt="Attachment 1" className="ticket-attachment-img" />}
+                              {t.imageAttachment2 && <img src={t.imageAttachment2} alt="Attachment 2" className="ticket-attachment-img" />}
+                              {t.imageAttachment3 && <img src={t.imageAttachment3} alt="Attachment 3" className="ticket-attachment-img" />}
+                            </div>
+                          </div>
+                        )}
+
+                        <div className="ticket-actions">
+                          {user.role === 'TECHNICIAN' && !t.assignedTo && (
+                            <button className="ticket-action-btn assign" onClick={() => assignSelf(t.id)}>
+                              <User size={16} />
+                              Assign to me
+                            </button>
+                          )}
+                          {(user.role === 'TECHNICIAN' || user.role === 'ADMIN') && (
+                            <>
+                              <button className="ticket-action-btn progress" onClick={() => updateStatus(t.id, 'IN_PROGRESS')}>
+                                In Progress
+                              </button>
+                              <button className="ticket-action-btn resolve" onClick={() => updateStatus(t.id, 'RESOLVED')}>
+                                <Check size={16} />
+                                Resolve
+                              </button>
+                              <button className="ticket-action-btn close" onClick={() => updateStatus(t.id, 'CLOSED')}>
+                                Close
+                              </button>
+                              {user.role === 'ADMIN' && (
+                                <>
+                                  <button className="ticket-action-btn reject" onClick={() => updateStatus(t.id, 'REJECTED')}>
+                                    <X size={16} />
+                                    Reject
+                                  </button>
+                                  <input 
+                                    className="ticket-rejection-input" 
+                                    placeholder="Rejection reason" 
+                                    value={rejectionReason} 
+                                    onChange={(e) => setRejectionReason(e.target.value)}
+                                    onClick={(e) => e.stopPropagation()}
+                                  />
+                                </>
+                              )}
+                            </>
+                          )}
+                        </div>
+
+                        <div className="ticket-comments">
+                          <h4>
+                            <MessageSquare size={16} style={{ marginRight: '8px' }} />
+                            Comments
+                          </h4>
+                          <div className="ticket-comment-input">
+                            <input 
+                              className="ticket-comment-field" 
+                              placeholder="Add a comment..." 
+                              value={newComments[t.id] || ''} 
+                              onChange={(e) => setNewComments(prev => ({ ...prev, [t.id]: e.target.value }))}
+                              onClick={(e) => e.stopPropagation()}
+                            />
+                            <button 
+                              className="ticket-comment-btn" 
+                              onClick={(e) => { e.stopPropagation(); addComment(t.id); }}
+                            >
+                              Add
+                            </button>
+                          </div>
+                          <div className="ticket-comments-list">
+                            {comments[t.id]?.map(c => (
+                              <div key={c.id} className="ticket-comment">
+                                <div className="ticket-comment-header">
+                                  <User size={16} className="ticket-comment-icon" />
+                                  <span className="ticket-comment-author">{c.author?.fullName}</span>
+                                </div>
+                                <p className="ticket-comment-content">{c.content}</p>
+                                {(c.author?.id === user.id || user.role === 'ADMIN') && (
+                                  <div className="ticket-comment-actions">
+                                    {c.author?.id === user.id && (
+                                      <>
+                                        <button 
+                                          className="ticket-comment-action-btn" 
+                                          onClick={(e) => { e.stopPropagation(); updateComment(t.id, c.id, prompt('Edit comment:', c.content)); }}
+                                        >
+                                          Edit
+                                        </button>
+                                        <button 
+                                          className="ticket-comment-action-btn delete" 
+                                          onClick={(e) => { e.stopPropagation(); deleteComment(t.id, c.id); }}
+                                        >
+                                          <Trash2 size={14} />
+                                        </button>
+                                      </>
+                                    )}
+                                  </div>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
                       </div>
                     )}
                   </div>
                 ))}
               </div>
-            </div>
-          ))}
+            )}
+          </div>
         </div>
       </div>
     </div>
