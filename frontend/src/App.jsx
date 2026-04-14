@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Link, Route, Routes, Navigate } from 'react-router-dom';
+import { Link, NavLink, Route, Routes, Navigate } from 'react-router-dom';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import DashboardPage from './pages/DashboardPage';
@@ -68,11 +68,11 @@ export default function App() {
           <p>{user.fullName}</p>
           <p className="muted">{user.role}</p>
           <nav>
-            <Link to="/">Dashboard</Link>
-            <Link to="/resources">Resources</Link>
-            <Link to="/bookings">Bookings</Link>
-            <Link to="/tickets">Tickets</Link>
-            <Link to="/notifications">Notifications</Link>
+            <NavLink to="/" className={({ isActive }) => isActive ? "active" : ""}>Dashboard</NavLink>
+            <NavLink to="/resources" className={({ isActive }) => isActive ? "active" : ""}>Resources</NavLink>
+            <NavLink to="/bookings" className={({ isActive }) => isActive ? "active" : ""}>Bookings</NavLink>
+            <NavLink to="/tickets" className={({ isActive }) => isActive ? "active" : ""}>Tickets</NavLink>
+            <NavLink to="/notifications" className={({ isActive }) => isActive ? "active" : ""}>Notifications</NavLink>
           </nav>
           <button onClick={() => value.setUser(null)}>Logout</button>
         </aside>

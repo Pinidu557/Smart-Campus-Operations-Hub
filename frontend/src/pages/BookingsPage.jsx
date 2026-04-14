@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { AppContext } from '../App';
 import { api } from '../api';
+import { Calendar, Clock, MapPin, Users, Plus, Check, X, Trash2, Building2, ArrowLeft } from 'lucide-react';
 
 const emptyForm = { resourceId: '', startTime: '', endTime: '', purpose: '', expectedAttendees: 1 };
 
@@ -10,11 +11,27 @@ export default function BookingsPage() {
   const [bookings, setBookings] = useState([]);
   const [form, setForm] = useState(emptyForm);
   const [message, setMessage] = useState('');
+  const [showForm, setShowForm] = useState(false);
+  const [selectedResource, setSelectedResource] = useState(null);
+  const [showBookingsList, setShowBookingsList] = useState(false);
 
   useEffect(() => { load(); }, []);
   const load = async () => {
     setResources(await api('/resources', {}, user.email));
     setBookings(await api('/bookings', {}, user.email));
+  };
+
+  const openBookingForm = (resource) => {
+    setSelectedResource(resource);
+    setForm({ ...emptyForm, resourceId: resource.id });
+    setShowForm(true);
+  };
+
+  const closeForm = () => {
+    setShowForm(false);
+    setSelectedResource(null);
+    setForm(emptyForm);
+    setMessage('');
   };
 
   const submit = async (e) => {
@@ -29,9 +46,10 @@ export default function BookingsPage() {
           expectedAttendees: Number(form.expectedAttendees)
         })
       }, user.email);
+      setMessage('Booking created successfully');
       setForm(emptyForm);
-      setMessage('Booking created');
       load();
+      setTimeout(() => closeForm(), 1500);
     } catch (err) {
       setMessage(err.message);
     }
@@ -47,43 +65,210 @@ export default function BookingsPage() {
 
   const cancel = async (id) => { await api(`/bookings/${id}/cancel`, { method: 'PATCH' }, user.email); load(); };
 
-  return (
-    <div>
-      <h1>Bookings</h1>
-      <div className="grid two">
-        <form className="card" onSubmit={submit}>
-          <h3>Create booking</h3>
-          <select value={form.resourceId} onChange={(e) => setForm({ ...form, resourceId: e.target.value })} required>
-            <option value="">Select resource</option>
-            {resources.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
-          </select>
-          <input type="datetime-local" value={form.startTime} onChange={(e) => setForm({ ...form, startTime: e.target.value })} required />
-          <input type="datetime-local" value={form.endTime} onChange={(e) => setForm({ ...form, endTime: e.target.value })} required />
-          <input placeholder="Purpose" value={form.purpose} onChange={(e) => setForm({ ...form, purpose: e.target.value })} required />
-          <input type="number" value={form.expectedAttendees} onChange={(e) => setForm({ ...form, expectedAttendees: e.target.value })} min="1" />
-          <button type="submit">Submit booking</button>
-          {message && <p>{message}</p>}
-        </form>
-        <div className="card">
-          <h3>Existing bookings</h3>
-          {bookings.map(b => (
-            <div key={b.id} className="list-item">
-              <strong>#{b.id} - {b.resource?.name}</strong>
-              <p>{b.startTime} to {b.endTime}</p>
-              <p>Status: {b.status}</p>
-              <div className="row gap">
-                {user.role === 'ADMIN' && b.status === 'PENDING' && <>
-                  <button onClick={() => decide(b.id, true)}>Approve</button>
-                  <button className="secondary" onClick={() => decide(b.id, false)}>Reject</button>
-                </>}
-                {(user.role === 'ADMIN' || user.email === b.requestedBy?.email) && b.status !== 'CANCELLED' && (
-                  <button className="secondary" onClick={() => cancel(b.id)}>Cancel</button>
-                )}
+  const getStatusBadge = (status) => {
+    const styles = {
+      PENDING: 'bg-yellow-100 text-yellow-800',
+      APPROVED: 'bg-green-100 text-green-800',
+      REJECTED: 'bg-red-100 text-red-800',
+      CANCELLED: 'bg-gray-100 text-gray-800'
+    };
+    return styles[status] || 'bg-gray-100 text-gray-800';
+  };
+
+  const formatDate = (dateString) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', { 
+      month: 'short', 
+      day: 'numeric', 
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  };
+
+  if (showForm) {
+    return (
+      <div className="bookings-page">
+        <div className="bookings-header">
+          <button className="back-button" onClick={closeForm}>
+            <ArrowLeft size={20} />
+            Back to Resources
+          </button>
+        </div>
+        <div className="booking-form-card booking-form-full-width">
+          <div className="booking-form-header">
+            {/* <Plus className="booking-form-icon" size={20} /> */}
+            <h2>Book: {selectedResource?.name}</h2>
+          </div>
+          <form className="booking-form" onSubmit={submit}>
+            <div className="booking-form-row">
+              <div className="booking-form-group">
+                <label className="booking-form-label">
+                  <Clock size={16} />
+                  Start Time
+                </label>
+                <input 
+                  type="datetime-local" 
+                  className="booking-form-input"
+                  value={form.startTime} 
+                  onChange={(e) => setForm({ ...form, startTime: e.target.value })} 
+                  required 
+                />
+              </div>
+              <div className="booking-form-group">
+                <label className="booking-form-label">
+                  <Clock size={16} />
+                  End Time
+                </label>
+                <input 
+                  type="datetime-local" 
+                  className="booking-form-input"
+                  value={form.endTime} 
+                  onChange={(e) => setForm({ ...form, endTime: e.target.value })} 
+                  required 
+                />
               </div>
             </div>
-          ))}
+
+            <div className="booking-form-group">
+              <label className="booking-form-label">
+                <MapPin size={16} />
+                Purpose
+              </label>
+              <input 
+                className="booking-form-input"
+                placeholder="Describe the purpose of this booking"
+                value={form.purpose} 
+                onChange={(e) => setForm({ ...form, purpose: e.target.value })} 
+                required 
+              />
+            </div>
+
+            <div className="booking-form-group">
+              <label className="booking-form-label">
+                <Users size={16} />
+                Expected Attendees
+              </label>
+              <input 
+                type="number" 
+                className="booking-form-input"
+                value={form.expectedAttendees} 
+                onChange={(e) => setForm({ ...form, expectedAttendees: e.target.value })} 
+                min="1" 
+              />
+            </div>
+
+            <button type="submit" className="booking-submit-btn">
+              {/* <Plus size={18} /> */}
+              Submit Booking
+            </button>
+            {message && <p className="booking-message">{message}</p>}
+          </form>
         </div>
       </div>
+    );
+  }
+
+  return (
+    <div className="bookings-page">
+      <div className="bookings-header">
+        <div className="bookings-header-content">
+          <h1 className="bookings-title">
+            <Calendar className="bookings-title-icon" size={32} />
+            Resource Bookings
+          </h1>
+          <p className="bookings-subtitle">Select a resource to make a booking</p>
+        </div>
+        <button className="view-bookings-btn" onClick={() => setShowBookingsList(true)}>
+          <Calendar size={18} />
+          Existing Bookings
+        </button>
+      </div>
+
+      <div className="resources-grid">
+        {resources.map(resource => (
+          <div key={resource.id} className="resource-card">
+            <div className="resource-card-icon">
+              <Building2 size={32} />
+            </div>
+            <h3 className="resource-card-title">{resource.name}</h3>
+            <p className="resource-card-description">{resource.description || 'Available for booking'}</p>
+            <button className="resource-book-btn" onClick={() => openBookingForm(resource)}>
+              <Plus size={18} />
+              Make Booking
+            </button>
+          </div>
+        ))}
+      </div>
+
+      {showBookingsList && (
+        <div className="bookings-modal-overlay" onClick={() => setShowBookingsList(false)}>
+          <div className="bookings-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="bookings-modal-header">
+              <h2>Existing Bookings</h2>
+              <button className="close-modal-btn" onClick={() => setShowBookingsList(false)}>
+                <X size={20} />
+              </button>
+            </div>
+            <div className="bookings-list">
+              {bookings.length === 0 ? (
+                <div className="bookings-empty">
+                  <Calendar size={48} className="bookings-empty-icon" />
+                  <p>No bookings found</p>
+                </div>
+              ) : (
+                bookings.map(b => (
+                  <div key={b.id} className="booking-item">
+                    <div className="booking-item-header">
+                      <div className="booking-item-title">
+                        <Building2 size={18} className="booking-item-icon" />
+                        <h3>{b.resource?.name}</h3>
+                      </div>
+                      <span className={`booking-status-badge ${getStatusBadge(b.status)}`}>
+                        {b.status}
+                      </span>
+                    </div>
+                    <div className="booking-item-details">
+                      <div className="booking-detail">
+                        <Clock size={16} className="booking-detail-icon" />
+                        <span>{formatDate(b.startTime)} - {formatDate(b.endTime)}</span>
+                      </div>
+                      <div className="booking-detail">
+                        <Users size={16} className="booking-detail-icon" />
+                        <span>{b.expectedAttendees} attendees</span>
+                      </div>
+                      <div className="booking-detail">
+                        <MapPin size={16} className="booking-detail-icon" />
+                        <span>{b.purpose}</span>
+                      </div>
+                    </div>
+                    <div className="booking-item-actions">
+                      {user.role === 'ADMIN' && b.status === 'PENDING' && (
+                        <>
+                          <button className="booking-action-btn approve" onClick={() => decide(b.id, true)}>
+                            <Check size={16} />
+                            Approve
+                          </button>
+                          <button className="booking-action-btn reject" onClick={() => decide(b.id, false)}>
+                            <X size={16} />
+                            Reject
+                          </button>
+                        </>
+                      )}
+                      {(user.role === 'ADMIN' || user.email === b.requestedBy?.email) && b.status !== 'CANCELLED' && (
+                        <button className="booking-action-btn cancel" onClick={() => cancel(b.id)}>
+                          <Trash2 size={16} />
+                          Cancel
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
