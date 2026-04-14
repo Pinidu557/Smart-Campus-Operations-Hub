@@ -1,4 +1,5 @@
 import React, { useContext, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { AppContext } from '../App';
 import { api } from '../api';
 import { Mail, Lock, User, Calendar } from 'lucide-react';
@@ -74,6 +75,10 @@ export default function LoginPage() {
             {error && <p className="error-message">{error}</p>}
             
             <button type="submit" className="login-submit-btn">Sign In</button>
+            
+            <p style={{ textAlign: 'center', marginTop: '1rem' }}>
+              Don't have an account? <Link to="/register" style={{ color: '#059669', fontWeight: '600' }}>Create account</Link>
+            </p>
             
             <div className="demo-accounts">
               <strong>Demo accounts:</strong>

@@ -1,8 +1,10 @@
 package com.sliit.smartcampus.service;
 
 import com.sliit.smartcampus.domain.AppUser;
+import com.sliit.smartcampus.domain.Role;
 import com.sliit.smartcampus.dto.AuthUserResponse;
 import com.sliit.smartcampus.dto.LoginRequest;
+import com.sliit.smartcampus.dto.RegisterRequest;
 import com.sliit.smartcampus.exception.BadRequestException;
 import com.sliit.smartcampus.repository.AppUserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -24,6 +26,19 @@ public class AuthService {
         if (!passwordEncoder.matches(request.password(), user.getPassword())) {
             throw new BadRequestException("Invalid credentials");
         }
+        return new AuthUserResponse(user.getId(), user.getFullName(), user.getEmail(), user.getRole().name());
+    }
+
+    public AuthUserResponse register(RegisterRequest request) {
+        if (userRepository.findByEmail(request.email()).isPresent()) {
+            throw new BadRequestException("Email already exists");
+        }
+        AppUser user = new AppUser();
+        user.setFullName(request.fullName());
+        user.setEmail(request.email());
+        user.setPassword(passwordEncoder.encode(request.password()));
+        user.setRole(Role.valueOf(request.role()));
+        user = userRepository.save(user);
         return new AuthUserResponse(user.getId(), user.getFullName(), user.getEmail(), user.getRole().name());
     }
 }
