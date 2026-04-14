@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Mail, Phone, MapPin, Send } from "lucide-react";
 import Footer from "../../components/Footer";
+import { api } from "../api";
 
 const StudentContactUsPage = () => {
   const [formData, setFormData] = useState({
@@ -10,11 +11,19 @@ const StudentContactUsPage = () => {
     message: ""
   });
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("Form submitted:", formData);
-    alert("Thank you for your message! We will get back to you soon.");
-    setFormData({ name: "", email: "", subject: "", message: "" });
+    try {
+      await api("/contact", {
+        method: "POST",
+        body: JSON.stringify(formData),
+      });
+      alert("Thank you for your message! We will get back to you soon.");
+      setFormData({ name: "", email: "", subject: "", message: "" });
+    } catch (error) {
+      console.error("Error submitting contact form:", error);
+      alert("Failed to submit message. Please try again.");
+    }
   };
 
   const handleChange = (e) => {
