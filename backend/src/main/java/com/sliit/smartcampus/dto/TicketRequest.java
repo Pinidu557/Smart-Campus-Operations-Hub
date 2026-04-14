@@ -6,5 +6,8 @@ public record TicketRequest(
   @NotBlank String category,
   @NotBlank String description,
   @NotNull PriorityLevel priority,
-  @NotBlank String preferredContact
+  @NotBlank String preferredContact,
+  String imageAttachment1,
+  String imageAttachment2,
+  String imageAttachment3
 ) {}

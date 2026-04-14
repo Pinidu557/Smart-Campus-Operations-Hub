@@ -21,6 +21,12 @@ public class Ticket {
     @Enumerated(EnumType.STRING)
     private TicketStatus status;
     private String resolutionNotes;
+    @Column(length = 500)
+    private String imageAttachment1;
+    @Column(length = 500)
+    private String imageAttachment2;
+    @Column(length = 500)
+    private String imageAttachment3;
 
     public Long getId() { return id; }
     public Resource getResource() { return resource; }
@@ -41,4 +47,10 @@ public class Ticket {
     public void setStatus(TicketStatus status) { this.status = status; }
     public String getResolutionNotes() { return resolutionNotes; }
     public void setResolutionNotes(String resolutionNotes) { this.resolutionNotes = resolutionNotes; }
+    public String getImageAttachment1() { return imageAttachment1; }
+    public void setImageAttachment1(String imageAttachment1) { this.imageAttachment1 = imageAttachment1; }
+    public String getImageAttachment2() { return imageAttachment2; }
+    public void setImageAttachment2(String imageAttachment2) { this.imageAttachment2 = imageAttachment2; }
+    public String getImageAttachment3() { return imageAttachment3; }
+    public void setImageAttachment3(String imageAttachment3) { this.imageAttachment3 = imageAttachment3; }
 }
