@@ -27,6 +27,14 @@ export default function LoginPage() {
     <div className="login-page-wrapper">
       <div className="login-card-container">
         <div className="login-branding">
+          <img 
+            src="https://images.unsplash.com/photo-1562774053-701939374585?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+            alt="Campus" 
+            className="login-branding-image"
+            onError={(e) => {
+              e.target.src = "https://via.placeholder.com/800x1200/94ac51/ffffff?text=Smart+Campus";
+            }}
+          />
           <div className="login-logo">
             <h2>Smart Campus Hub</h2>
             {/* <p className="login-tagline"></p> */}
