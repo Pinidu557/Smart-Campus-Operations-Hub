@@ -43,22 +43,22 @@ public class TicketController {
     }
 
     @GetMapping("/{ticketId}/comments")
-    public ResponseEntity<?> getComments(@PathVariable Long ticketId) { return ResponseEntity.ok(service.getComments(ticketId)); }
+    public ResponseEntity<?> getComments(@PathVariable(name = "ticketId") Long ticketId) { return ResponseEntity.ok(service.getComments(ticketId)); }
 
     @PostMapping("/{ticketId}/comments")
-    public ResponseEntity<?> addComment(@PathVariable Long ticketId, @Valid @RequestBody CommentRequest request, @RequestHeader("X-User-Email") String email) {
+    public ResponseEntity<?> addComment(@PathVariable(name = "ticketId") Long ticketId, @Valid @RequestBody CommentRequest request, @RequestHeader("X-User-Email") String email) {
         AppUser currentUser = userRepository.findByEmail(email).orElseThrow();
         return ResponseEntity.status(HttpStatus.CREATED).body(service.addComment(ticketId, request, currentUser));
     }
 
     @PutMapping("/{ticketId}/comments/{commentId}")
-    public ResponseEntity<?> updateComment(@PathVariable Long ticketId, @PathVariable Long commentId, @Valid @RequestBody CommentRequest request, @RequestHeader("X-User-Email") String email) {
+    public ResponseEntity<?> updateComment(@PathVariable(name = "ticketId") Long ticketId, @PathVariable(name = "commentId") Long commentId, @Valid @RequestBody CommentRequest request, @RequestHeader("X-User-Email") String email) {
         AppUser currentUser = userRepository.findByEmail(email).orElseThrow();
         return ResponseEntity.ok(service.updateComment(ticketId, commentId, request, currentUser));
     }
 
     @DeleteMapping("/{ticketId}/comments/{commentId}")
-    public ResponseEntity<Void> deleteComment(@PathVariable Long ticketId, @PathVariable Long commentId, @RequestHeader("X-User-Email") String email) {
+    public ResponseEntity<Void> deleteComment(@PathVariable(name = "ticketId") Long ticketId, @PathVariable(name = "commentId") Long commentId, @RequestHeader("X-User-Email") String email) {
         AppUser currentUser = userRepository.findByEmail(email).orElseThrow();
         service.deleteComment(ticketId, commentId, currentUser);
         return ResponseEntity.noContent().build();
