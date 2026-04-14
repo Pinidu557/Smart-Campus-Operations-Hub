@@ -31,3 +31,6 @@
 ## Notifications
 - `GET /api/notifications`
 - `PATCH /api/notifications/{id}/read`
+
+## Contact
+- `POST /api/contact`
