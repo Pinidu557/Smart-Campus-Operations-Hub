@@ -1,6 +1,7 @@
 import React, { useContext, useState } from 'react';
 import { AppContext } from '../App';
 import { api } from '../api';
+import { Mail, Lock, User, Calendar } from 'lucide-react';
 
 export default function LoginPage() {
   const { setUser } = useContext(AppContext);
@@ -23,23 +24,58 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="login-shell">
-      <form className="card login-card" onSubmit={submit}>
-        <h1>Smart Campus Operations Hub</h1>
-        <p className="muted">PAF 2026 demo-ready login</p>
-        <label>Email</label>
-        <input value={email} onChange={(e) => setEmail(e.target.value)} />
-        <label>Password</label>
-        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
-        {error && <p className="error">{error}</p>}
-        <button type="submit">Sign In</button>
-        <div className="hint-box">
-          <strong>Demo accounts:</strong>
-          <p>admin@campus.local / admin123</p>
-          <p>user@campus.local / user123</p>
-          <p>tech@campus.local / tech123</p>
+    <div className="login-page-wrapper">
+      <div className="login-card-container">
+        <div className="login-branding">
+          <div className="login-logo">
+            <h2>Smart Campus Hub</h2>
+            {/* <p className="login-tagline"></p> */}
+          </div>
         </div>
-      </form>
+        <div className="login-form-section">
+          <form className="login-form-modern" onSubmit={submit}>
+            <h2>Login</h2>
+            <p className="login-subtitle">Welcome back to Smart Campus Hub!</p>
+            
+            <div className="input-group">
+              <label>Email</label>
+              <div className="input-wrapper">
+                <Mail className="input-icon" size={20} />
+                <input 
+                  type="email" 
+                  value={email} 
+                  onChange={(e) => setEmail(e.target.value)} 
+                  placeholder="your.email@example.com"
+                />
+              </div>
+            </div>
+            
+            <div className="input-group">
+              <label>Password</label>
+              <div className="input-wrapper">
+                <Lock className="input-icon" size={20} />
+                <input 
+                  type="password" 
+                  value={password} 
+                  onChange={(e) => setPassword(e.target.value)} 
+                  placeholder="Enter your password"
+                />
+              </div>
+            </div>
+            
+            {error && <p className="error-message">{error}</p>}
+            
+            <button type="submit" className="login-submit-btn">Sign In</button>
+            
+            <div className="demo-accounts">
+              <strong>Demo accounts:</strong>
+              <p>admin@campus.local / admin123</p>
+              <p>user@campus.local / user123</p>
+              <p>tech@campus.local / tech123</p>
+            </div>
+          </form>
+        </div>
+      </div>
     </div>
   );
 }
