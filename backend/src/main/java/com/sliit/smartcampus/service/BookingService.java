@@ -59,7 +59,12 @@ public class BookingService {
         booking.setStatus(request.approved() ? BookingStatus.APPROVED : BookingStatus.REJECTED);
         booking.setDecisionReason(request.reason());
         Booking saved = bookingRepository.save(booking);
-        notificationService.notify(saved.getRequestedBy(), "Booking #" + saved.getId() + " was " + saved.getStatus());
+        String statusMessage = request.approved() ? "APPROVED" : "REJECTED";
+        String notificationMessage = "Your booking #" + saved.getId() + " has been " + statusMessage;
+        if (request.reason() != null && !request.reason().isEmpty()) {
+            notificationMessage += ". Reason: " + request.reason();
+        }
+        notificationService.notify(saved.getRequestedBy(), notificationMessage);
         return saved;
     }
 
