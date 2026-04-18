@@ -32,11 +32,11 @@ export default function TicketsPage() {
 
   useEffect(() => { load(); }, []);
   const load = async () => {
-    setResources(await api('/resources', {}, user.email));
-    const ticketsData = await api('/tickets', {}, user.email);
+    setResources(await api('/resources'));
+    const ticketsData = await api('/tickets');
     setTickets(ticketsData);
     for (const ticket of ticketsData) {
-      const ticketComments = await api(`/tickets/${ticket.id}/comments`, {}, user.email);
+      const ticketComments = await api(`/tickets/${ticket.id}/comments`);
       setComments(prev => ({ ...prev, [ticket.id]: ticketComments }));
     }
   };
@@ -51,7 +51,7 @@ export default function TicketsPage() {
       imageAttachment3: form.imageAttachments[2] || null
     };
     delete payload.imageAttachments;
-    await api('/tickets', { method: 'POST', body: JSON.stringify(payload) }, user.email);
+    await api('/tickets', { method: 'POST', body: JSON.stringify(payload) });
     setForm(emptyForm);
     load();
   };
@@ -73,26 +73,26 @@ export default function TicketsPage() {
 
   const updateStatus = async (id, status) => {
     const resolutionNotes = status === 'REJECTED' ? rejectionReason : (status === 'RESOLVED' ? 'Fixed and verified' : '');
-    await api(`/tickets/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status, resolutionNotes }) }, user.email);
+    await api(`/tickets/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status, resolutionNotes }) });
     setRejectionReason('');
     load();
   };
-  const assignSelf = async (id) => { await api(`/tickets/${id}/assign`, { method: 'PATCH', body: JSON.stringify({ technicianUserId: user.id }) }, user.email); load(); };
+  const assignSelf = async (id) => { await api(`/tickets/${id}/assign`, { method: 'PATCH', body: JSON.stringify({ technicianUserId: user.id }) }); load(); };
 
   const addComment = async (ticketId) => {
     if (!newComments[ticketId]?.trim()) return;
-    await api(`/tickets/${ticketId}/comments`, { method: 'POST', body: JSON.stringify({ content: newComments[ticketId] }) }, user.email);
+    await api(`/tickets/${ticketId}/comments`, { method: 'POST', body: JSON.stringify({ content: newComments[ticketId] }) });
     setNewComments(prev => ({ ...prev, [ticketId]: '' }));
     load();
   };
 
   const updateComment = async (ticketId, commentId, content) => {
-    await api(`/tickets/${ticketId}/comments/${commentId}`, { method: 'PUT', body: JSON.stringify({ content }) }, user.email);
+    await api(`/tickets/${ticketId}/comments/${commentId}`, { method: 'PUT', body: JSON.stringify({ content }) });
     load();
   };
 
   const deleteComment = async (ticketId, commentId) => {
-    await api(`/tickets/${ticketId}/comments/${commentId}`, { method: 'DELETE' }, user.email);
+    await api(`/tickets/${ticketId}/comments/${commentId}`, { method: 'DELETE' });
     load();
   };
 
