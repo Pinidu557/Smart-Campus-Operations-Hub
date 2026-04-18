@@ -125,7 +125,7 @@ export default function BookingsPage() {
                   type="datetime-local" 
                   className="booking-form-input"
                   value={form.endTime} 
-                  min={new Date().toISOString().slice(0, 16)}
+                  min={form.startTime || new Date().toISOString().slice(0, 16)}
                   onChange={(e) => setForm({ ...form, endTime: e.target.value })} 
                   required 
                 />
