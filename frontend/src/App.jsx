@@ -10,6 +10,7 @@ import NotificationsPage from './pages/NotificationsPage';
 import StudentHomePage from './pages/StudentHomePage';
 import StudentAboutUsPage from './pages/StudentAboutUsPage';
 import StudentContactUsPage from './pages/StudentContactUsPage';
+import NotificationPanel from './components/NotificationPanel';
 import { LogIn } from 'lucide-react';
 
 export const AppContext = React.createContext(null);
@@ -77,14 +78,19 @@ export default function App() {
           <button onClick={() => value.setUser(null)}>Logout</button>
         </aside>
         <main className="content">
-          <Routes>
-            <Route path="/" element={<DashboardPage />} />
-            <Route path="/resources" element={<ResourcesPage />} />
-            <Route path="/bookings" element={<BookingsPage />} />
-            <Route path="/tickets" element={<TicketsPage />} />
-            <Route path="/notifications" element={<NotificationsPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+          <div className="floating-notification">
+            <NotificationPanel />
+          </div>
+          <div className="main-content">
+            <Routes>
+              <Route path="/" element={<DashboardPage />} />
+              <Route path="/resources" element={<ResourcesPage />} />
+              <Route path="/bookings" element={<BookingsPage />} />
+              <Route path="/tickets" element={<TicketsPage />} />
+              <Route path="/notifications" element={<NotificationsPage />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </div>
         </main>
       </div>
     </AppContext.Provider>
