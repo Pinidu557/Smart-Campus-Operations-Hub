@@ -49,7 +49,9 @@ public class BookingService {
         booking.setPurpose(request.purpose());
         booking.setExpectedAttendees(request.expectedAttendees());
         booking.setStatus(BookingStatus.PENDING);
-        return bookingRepository.save(booking);
+        Booking saved = bookingRepository.save(booking);
+        notificationService.notify(saved.getRequestedBy(), "Booking #" + saved.getId() + " submitted successfully - pending approval");
+        return saved;
     }
 
     public Booking decide(Long id, BookingDecisionRequest request) {

@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:8094/api";
+const API_URL = "http://localhost:8095/api";
 
 export async function api(path, options = {}, email) {
   const res = await fetch(`${API_URL}${path}`, {
