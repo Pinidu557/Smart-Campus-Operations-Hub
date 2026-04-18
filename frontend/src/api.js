@@ -16,3 +16,11 @@ export async function api(path, options = {}, email) {
   if (res.status === 204) return null;
   return res.json();
 }
+
+export async function getNotifications(email) {
+  return api('/notifications', {}, email);
+}
+
+export async function markNotificationAsRead(id, email) {
+  return api(`/notifications/${id}/read`, { method: 'PATCH' }, email);
+}
