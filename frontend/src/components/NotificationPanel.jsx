@@ -30,7 +30,7 @@ export default function NotificationPanel() {
 
   const loadNotifications = async () => {
     try {
-      const data = await getNotifications(user.email);
+      const data = await getNotifications();
       setNotifications(data);
       setUnreadCount(data.filter(n => !n.read).length);
     } catch (error) {
@@ -40,7 +40,7 @@ export default function NotificationPanel() {
 
   const handleMarkAsRead = async (id) => {
     try {
-      await markNotificationAsRead(id, user.email);
+      await markNotificationAsRead(id);
       loadNotifications();
     } catch (error) {
       console.error('Failed to mark notification as read:', error);
@@ -51,7 +51,7 @@ export default function NotificationPanel() {
     const unreadNotifications = notifications.filter(n => !n.read);
     for (const notification of unreadNotifications) {
       try {
-        await markNotificationAsRead(notification.id, user.email);
+        await markNotificationAsRead(notification.id);
       } catch (error) {
         console.error('Failed to mark notification as read:', error);
       }

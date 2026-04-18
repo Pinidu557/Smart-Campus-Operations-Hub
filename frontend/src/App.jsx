@@ -13,6 +13,20 @@ import StudentContactUsPage from './pages/StudentContactUsPage';
 import NotificationPanel from './components/NotificationPanel';
 import { LogIn } from 'lucide-react';
 
+const ProtectedRoute = ({ children, requiredRoles }) => {
+  const user = JSON.parse(localStorage.getItem('smart-campus-user'));
+  
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+  
+  if (requiredRoles && !requiredRoles.includes(user.role)) {
+    return <Navigate to="/" replace />;
+  }
+  
+  return children;
+};
+
 export const AppContext = React.createContext(null);
 
 export default function App() {
@@ -83,11 +97,31 @@ export default function App() {
           </div>
           <div className="main-content">
             <Routes>
-              <Route path="/" element={<DashboardPage />} />
-              <Route path="/resources" element={<ResourcesPage />} />
-              <Route path="/bookings" element={<BookingsPage />} />
-              <Route path="/tickets" element={<TicketsPage />} />
-              <Route path="/notifications" element={<NotificationsPage />} />
+              <Route path="/" element={
+                <ProtectedRoute>
+                  <DashboardPage />
+                </ProtectedRoute>
+              } />
+              <Route path="/resources" element={
+                <ProtectedRoute>
+                  <ResourcesPage />
+                </ProtectedRoute>
+              } />
+              <Route path="/bookings" element={
+                <ProtectedRoute>
+                  <BookingsPage />
+                </ProtectedRoute>
+              } />
+              <Route path="/tickets" element={
+                <ProtectedRoute requiredRoles={['ADMIN', 'TECHNICIAN', 'USER']}>
+                  <TicketsPage />
+                </ProtectedRoute>
+              } />
+              <Route path="/notifications" element={
+                <ProtectedRoute>
+                  <NotificationsPage />
+                </ProtectedRoute>
+              } />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </div>
