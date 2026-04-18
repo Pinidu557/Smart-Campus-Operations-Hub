@@ -90,8 +90,10 @@ export default function ResourcesPage() {
             required
           />
           <input
+            type="date"
             placeholder="Availability Window"
             value={form.availabilityWindow}
+            min={new Date().toISOString().split('T')[0]}
             onChange={(e) =>
               setForm({ ...form, availabilityWindow: e.target.value })
             }
