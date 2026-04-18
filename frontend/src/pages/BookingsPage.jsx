@@ -11,6 +11,7 @@ export default function BookingsPage() {
   const [bookings, setBookings] = useState([]);
   const [form, setForm] = useState(emptyForm);
   const [message, setMessage] = useState('');
+  const [validationError, setValidationError] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [selectedResource, setSelectedResource] = useState(null);
   const [showBookingsList, setShowBookingsList] = useState(false);
@@ -34,9 +35,33 @@ export default function BookingsPage() {
     setMessage('');
   };
 
+  const validateForm = () => {
+    setValidationError('');
+    
+    if (!form.startTime || !form.endTime) {
+      setValidationError('Please select both start and end times');
+      return false;
+    }
+    
+    const startDate = new Date(form.startTime);
+    const endDate = new Date(form.endTime);
+    
+    if (endDate <= startDate) {
+      setValidationError('End time must be after start time');
+      return false;
+    }
+    
+    return true;
+  };
+
   const submit = async (e) => {
     e.preventDefault();
     setMessage('');
+    
+    if (!validateForm()) {
+      return;
+    }
+    
     try {
       await api('/bookings', {
         method: 'POST',
@@ -48,6 +73,7 @@ export default function BookingsPage() {
       });
       setMessage('Booking created successfully');
       setForm(emptyForm);
+      setValidationError('');
       load();
       setTimeout(() => closeForm(), 1500);
     } catch (err) {
@@ -164,6 +190,7 @@ export default function BookingsPage() {
               {/* <Plus size={18} /> */}
               Submit Booking
             </button>
+            {validationError && <p className="booking-message" style={{ color: '#dc2626' }}>{validationError}</p>}
             {message && <p className="booking-message">{message}</p>}
           </form>
         </div>
