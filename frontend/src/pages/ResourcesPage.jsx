@@ -12,7 +12,8 @@ export default function ResourcesPage() {
     type: "",
     capacity: 1,
     location: "",
-    availabilityWindow: "",
+    startTime: "",
+    endTime: "",
     status: "ACTIVE",
   });
 
@@ -26,8 +27,14 @@ export default function ResourcesPage() {
     event.preventDefault();
     setError("");
     try {
+      // Combine start and end times into availability window
+      const availabilityWindow = form.startTime && form.endTime 
+        ? `${form.startTime} - ${form.endTime}`
+        : "";
+      
       const payload = {
         ...form,
+        availabilityWindow,
         capacity: Number(form.capacity),
       };
       await api(
@@ -39,7 +46,8 @@ export default function ResourcesPage() {
         type: "",
         capacity: 1,
         location: "",
-        availabilityWindow: "",
+        startTime: "",
+        endTime: "",
         status: "ACTIVE",
       });
       await load();
@@ -90,12 +98,22 @@ export default function ResourcesPage() {
             required
           />
           <input
-            type="date"
-            placeholder="Availability Window"
-            value={form.availabilityWindow}
-            min={new Date().toISOString().split('T')[0]}
+            type="datetime-local"
+            placeholder="Start Time"
+            value={form.startTime}
+            min={new Date().toISOString().slice(0, 16)}
             onChange={(e) =>
-              setForm({ ...form, availabilityWindow: e.target.value })
+              setForm({ ...form, startTime: e.target.value })
+            }
+            required
+          />
+          <input
+            type="datetime-local"
+            placeholder="End Time"
+            value={form.endTime}
+            min={form.startTime || new Date().toISOString().slice(0, 16)}
+            onChange={(e) =>
+              setForm({ ...form, endTime: e.target.value })
             }
             required
           />
