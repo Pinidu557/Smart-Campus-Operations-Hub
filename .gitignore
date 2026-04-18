@@ -4,3 +4,4 @@ backend/target/
 *.log
 .env
 .DS_Store
+frontend/src/api.js
