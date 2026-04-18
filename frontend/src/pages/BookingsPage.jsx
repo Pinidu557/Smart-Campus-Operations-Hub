@@ -22,9 +22,30 @@ export default function BookingsPage() {
     setBookings(await api('/bookings'));
   };
 
+  const parseAvailabilityWindow = (availabilityWindow) => {
+    if (!availabilityWindow) return { startTime: null, endTime: null };
+    
+    const parts = availabilityWindow.split(' - ');
+    if (parts.length === 2) {
+      return {
+        startTime: parts[0].trim(),
+        endTime: parts[1].trim()
+      };
+    }
+    return { startTime: null, endTime: null };
+  };
+
   const openBookingForm = (resource) => {
     setSelectedResource(resource);
-    setForm({ ...emptyForm, resourceId: resource.id });
+    const availability = parseAvailabilityWindow(resource.availabilityWindow);
+    
+    // Set form with resource constraints
+    setForm({ 
+      ...emptyForm, 
+      resourceId: resource.id,
+      startTime: availability.startTime || '',
+      endTime: availability.endTime || ''
+    });
     setShowForm(true);
   };
 
@@ -49,6 +70,21 @@ export default function BookingsPage() {
     if (endDate <= startDate) {
       setValidationError('End time must be after start time');
       return false;
+    }
+    
+    // Check if booking is within resource availability
+    if (selectedResource && selectedResource.availabilityWindow) {
+      const availability = parseAvailabilityWindow(selectedResource.availabilityWindow);
+      
+      if (availability.startTime && availability.endTime) {
+        const resourceStart = new Date(availability.startTime);
+        const resourceEnd = new Date(availability.endTime);
+        
+        if (startDate < resourceStart || endDate > resourceEnd) {
+          setValidationError(`Booking must be within resource availability: ${resourceStart.toLocaleString()} - ${resourceEnd.toLocaleString()}`);
+          return false;
+        }
+      }
     }
     
     return true;
@@ -126,6 +162,21 @@ export default function BookingsPage() {
             {/* <Plus className="booking-form-icon" size={20} /> */}
             <h2>Book: {selectedResource?.name}</h2>
           </div>
+          
+          {/* Show resource availability */}
+          {selectedResource?.availabilityWindow && (
+            <div style={{ 
+              backgroundColor: '#f0f9ff', 
+              border: '1px solid #0ea5e9', 
+              borderRadius: '8px', 
+              padding: '12px', 
+              marginBottom: '20px',
+              fontSize: '14px'
+            }}>
+              <strong>Resource Availability:</strong> {selectedResource.availabilityWindow}
+            </div>
+          )}
+          
           <form className="booking-form" onSubmit={submit}>
             <div className="booking-form-row">
               <div className="booking-form-group">
@@ -137,7 +188,16 @@ export default function BookingsPage() {
                   type="datetime-local" 
                   className="booking-form-input"
                   value={form.startTime} 
-                  min={new Date().toISOString().slice(0, 16)}
+                  min={(() => {
+                    const availability = selectedResource?.availabilityWindow ? 
+                      parseAvailabilityWindow(selectedResource.availabilityWindow) : null;
+                    return availability?.startTime || new Date().toISOString().slice(0, 16);
+                  })()}
+                  max={(() => {
+                    const availability = selectedResource?.availabilityWindow ? 
+                      parseAvailabilityWindow(selectedResource.availabilityWindow) : null;
+                    return availability?.endTime || null;
+                  })()}
                   onChange={(e) => setForm({ ...form, startTime: e.target.value })} 
                   required 
                 />
@@ -151,7 +211,16 @@ export default function BookingsPage() {
                   type="datetime-local" 
                   className="booking-form-input"
                   value={form.endTime} 
-                  min={form.startTime || new Date().toISOString().slice(0, 16)}
+                  min={form.startTime || (() => {
+                    const availability = selectedResource?.availabilityWindow ? 
+                      parseAvailabilityWindow(selectedResource.availabilityWindow) : null;
+                    return availability?.startTime || new Date().toISOString().slice(0, 16);
+                  })()}
+                  max={(() => {
+                    const availability = selectedResource?.availabilityWindow ? 
+                      parseAvailabilityWindow(selectedResource.availabilityWindow) : null;
+                    return availability?.endTime || null;
+                  })()}
                   onChange={(e) => setForm({ ...form, endTime: e.target.value })} 
                   required 
                 />
