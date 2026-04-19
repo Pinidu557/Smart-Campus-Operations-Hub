@@ -82,8 +82,7 @@ export default function App() {
       <div className="layout">
         <aside className="sidebar">
           <h2>Smart Campus</h2>
-          <p>{user.fullName}</p>
-          <p className="muted">{user.role}</p>
+          <p style={{ fontWeight: 'bold', color: '#e0e0e0', fontSize: '1.1em' }}>System Admin</p>
           <nav>
             <NavLink to="/" className={({ isActive }) => isActive ? "active" : ""}>Dashboard</NavLink>
             {user.role === 'ADMIN' ? (
