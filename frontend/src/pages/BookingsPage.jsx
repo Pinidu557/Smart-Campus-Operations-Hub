@@ -275,7 +275,9 @@ export default function BookingsPage() {
             <Calendar className="bookings-title-icon" size={32} />
             Resource Bookings
           </h1>
-          <p className="bookings-subtitle">Select a resource to make a booking</p>
+          <p className="bookings-subtitle">
+            {user?.role === 'ADMIN' ? 'View and manage resource bookings' : 'Select a resource to make a booking'}
+          </p>
         </div>
         <button className="view-bookings-btn" onClick={() => setShowBookingsList(true)}>
           <Calendar size={18} />
@@ -291,10 +293,25 @@ export default function BookingsPage() {
             </div>
             <h3 className="resource-card-title">{resource.name}</h3>
             <p className="resource-card-description">{resource.description || 'Available for booking'}</p>
-            <button className="resource-book-btn" onClick={() => openBookingForm(resource)}>
-              <Plus size={18} />
-              Make Booking
-            </button>
+            {user?.role !== 'ADMIN' && (
+              <button className="resource-book-btn" onClick={() => openBookingForm(resource)}>
+                <Plus size={18} />
+                Make Booking
+              </button>
+            )}
+            {user?.role === 'ADMIN' && (
+              <div style={{ 
+                padding: '8px 16px', 
+                backgroundColor: '#f3f4f6', 
+                borderRadius: '6px', 
+                color: '#6b7280', 
+                fontSize: '14px',
+                textAlign: 'center',
+                border: '1px solid #d1d5db'
+              }}>
+                Admin View - Cannot Book
+              </div>
+            )}
           </div>
         ))}
       </div>
