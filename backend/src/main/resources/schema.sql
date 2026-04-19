@@ -45,9 +45,9 @@ create table if not exists ticket (
   preferred_contact varchar(255),
   status varchar(50),
   resolution_notes varchar(255),
-  image_attachment1 varchar(500),
-  image_attachment2 varchar(500),
-  image_attachment3 varchar(500),
+  image_attachment1 varchar(10000),
+  image_attachment2 varchar(10000),
+  image_attachment3 varchar(10000),
   constraint fk_ticket_resource foreign key (resource_id) references resources(id),
   constraint fk_ticket_created_by foreign key (created_by_id) references app_user(id),
   constraint fk_ticket_assigned_to foreign key (assigned_to_id) references app_user(id)
