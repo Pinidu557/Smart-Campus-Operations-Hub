@@ -36,6 +36,12 @@ public class BookingService {
         }
         Resource resource = resourceRepository.findById(request.resourceId())
                 .orElseThrow(() -> new NotFoundException("Resource not found"));
+        
+        // Check if resource is available for booking
+        if (resource.getStatus() == ResourceStatus.OUT_OF_SERVICE) {
+            throw new BadRequestException("Resource is out of service and cannot be booked");
+        }
+        
         List<Booking> approvedOrPending = bookingRepository.findByResourceIdAndStatusIn(resource.getId(), List.of(BookingStatus.PENDING, BookingStatus.APPROVED));
         boolean overlaps = approvedOrPending.stream().anyMatch(existing ->
                 request.startTime().isBefore(existing.getEndTime()) && request.endTime().isAfter(existing.getStartTime()));
