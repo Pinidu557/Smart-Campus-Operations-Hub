@@ -420,7 +420,7 @@ export default function BookingsPage() {
             </div>
             <div className="bookings-list">
               {(() => {
-                const userBookings = user?.role === 'ADMIN' ? bookings : bookings.filter(b => b.requestedBy?.email === user?.email);
+                const userBookings = bookings; // Show all bookings for all users
                 
                 const approvedBookings = userBookings.filter(b => b.status === 'APPROVED');
                 const pendingBookings = userBookings.filter(b => b.status === 'PENDING');
