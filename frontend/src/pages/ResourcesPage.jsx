@@ -20,7 +20,7 @@ export default function ResourcesPage() {
     load();
   }, []);
   const load = async () =>
-    setResources(await api("/resources", {}, user.email));
+    setResources(await api("/resources"));
 
   const submit = async (event) => {
     event.preventDefault();
@@ -33,7 +33,6 @@ export default function ResourcesPage() {
       await api(
         "/resources",
         { method: "POST", body: JSON.stringify(payload) },
-        user.email,
       );
       setForm({
         name: "",

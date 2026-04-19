@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { AppContext } from '../App';
-import { getNotifications, markNotificationAsRead } from '../api';
+import { getNotifications, markNotificationAsRead, markAllNotificationsAsRead } from '../notificationApi';
 import { Bell, BellRing, Check, CheckCircle2, Circle } from 'lucide-react';
 
 export default function NotificationsPage() {
@@ -15,7 +15,7 @@ export default function NotificationsPage() {
   const loadNotifications = async () => {
     setLoading(true);
     try {
-      const data = await getNotifications(user.email);
+      const data = await getNotifications();
       setNotifications(data);
     } catch (error) {
       console.error('Failed to load notifications:', error);
@@ -26,7 +26,7 @@ export default function NotificationsPage() {
 
   const handleMarkAsRead = async (id) => {
     try {
-      await markNotificationAsRead(id, user.email);
+      await markNotificationAsRead(id);
       loadNotifications();
     } catch (error) {
       console.error('Failed to mark notification as read:', error);
@@ -34,15 +34,12 @@ export default function NotificationsPage() {
   };
 
   const handleMarkAllAsRead = async () => {
-    const unreadNotifications = notifications.filter(n => !n.read);
-    for (const notification of unreadNotifications) {
-      try {
-        await markNotificationAsRead(notification.id, user.email);
-      } catch (error) {
-        console.error('Failed to mark notification as read:', error);
-      }
+    try {
+      await markAllNotificationsAsRead();
+      loadNotifications();
+    } catch (error) {
+      console.error('Failed to mark all notifications as read:', error);
     }
-    loadNotifications();
   };
 
   const formatDate = (dateString) => {

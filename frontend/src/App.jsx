@@ -7,6 +7,7 @@ import ResourcesPage from './pages/ResourcesPage';
 import BookingsPage from './pages/BookingsPage';
 import TicketsPage from './pages/TicketsPage';
 import NotificationsPage from './pages/NotificationsPage';
+import UsersManagementPage from './pages/UsersManagementPage';
 import StudentHomePage from './pages/StudentHomePage';
 import StudentAboutUsPage from './pages/StudentAboutUsPage';
 import StudentContactUsPage from './pages/StudentContactUsPage';
@@ -74,6 +75,9 @@ export default function App() {
             <NavLink to="/bookings" className={({ isActive }) => isActive ? "active" : ""}>Bookings</NavLink>
             <NavLink to="/tickets" className={({ isActive }) => isActive ? "active" : ""}>Tickets</NavLink>
             <NavLink to="/notifications" className={({ isActive }) => isActive ? "active" : ""}>Notifications</NavLink>
+            {user.role === 'ADMIN' && (
+              <NavLink to="/users" className={({ isActive }) => isActive ? "active" : ""}>Users</NavLink>
+            )}
           </nav>
           <button onClick={() => value.setUser(null)}>Logout</button>
         </aside>
@@ -88,6 +92,7 @@ export default function App() {
               <Route path="/bookings" element={<BookingsPage />} />
               <Route path="/tickets" element={<TicketsPage />} />
               <Route path="/notifications" element={<NotificationsPage />} />
+              <Route path="/users" element={<UsersManagementPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </div>

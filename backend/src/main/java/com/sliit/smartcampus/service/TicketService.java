@@ -76,7 +76,10 @@ public class TicketService {
         comment.setContent(request.content());
         comment.setCreatedAt(LocalDateTime.now());
         TicketComment saved = commentRepository.save(comment);
-        notificationService.notify(ticket.getCreatedBy(), "New comment on ticket #" + ticket.getId());
+        // Only notify if comment author is not the ticket creator
+        if (!currentUser.getId().equals(ticket.getCreatedBy().getId())) {
+            notificationService.notify(ticket.getCreatedBy(), "New comment on ticket #" + ticket.getId());
+        }
         return saved;
     }
 

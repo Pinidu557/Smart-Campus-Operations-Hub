@@ -32,11 +32,11 @@ export default function TicketsPage() {
 
   useEffect(() => { load(); }, []);
   const load = async () => {
-    setResources(await api('/resources', {}, user.email));
-    const ticketsData = await api('/tickets', {}, user.email);
+    setResources(await api('/resources'));
+    const ticketsData = await api('/tickets');
     setTickets(ticketsData);
     for (const ticket of ticketsData) {
-      const ticketComments = await api(`/tickets/${ticket.id}/comments`, {}, user.email);
+      const ticketComments = await api(`/tickets/${ticket.id}/comments`);
       setComments(prev => ({ ...prev, [ticket.id]: ticketComments }));
     }
   };
@@ -51,7 +51,7 @@ export default function TicketsPage() {
       imageAttachment3: form.imageAttachments[2] || null
     };
     delete payload.imageAttachments;
-    await api('/tickets', { method: 'POST', body: JSON.stringify(payload) }, user.email);
+    await api('/tickets', { method: 'POST', body: JSON.stringify(payload) });
     setForm(emptyForm);
     load();
   };

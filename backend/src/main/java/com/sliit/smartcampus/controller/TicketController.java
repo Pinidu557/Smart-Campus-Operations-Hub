@@ -1,8 +1,8 @@
 package com.sliit.smartcampus.controller;
 
-import com.sliit.smartcampus.domain.AppUser;
 import com.sliit.smartcampus.dto.*;
 import com.sliit.smartcampus.repository.AppUserRepository;
+import com.sliit.smartcampus.security.SecurityUtils;
 import com.sliit.smartcampus.service.TicketService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -21,15 +21,13 @@ public class TicketController {
     }
 
     @GetMapping
-    public ResponseEntity<?> getTickets(@RequestHeader("X-User-Email") String email) {
-        AppUser currentUser = userRepository.findByEmail(email).orElseThrow();
-        return ResponseEntity.ok(service.getTickets(currentUser));
+    public ResponseEntity<?> getTickets() {
+        return ResponseEntity.ok(service.getTickets(SecurityUtils.getCurrentUser(userRepository)));
     }
 
     @PostMapping
-    public ResponseEntity<?> create(@Valid @RequestBody TicketRequest request, @RequestHeader("X-User-Email") String email) {
-        AppUser currentUser = userRepository.findByEmail(email).orElseThrow();
-        return ResponseEntity.status(HttpStatus.CREATED).body(service.create(request, currentUser));
+    public ResponseEntity<?> create(@Valid @RequestBody TicketRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.create(request, SecurityUtils.getCurrentUser(userRepository)));
     }
 
     @PatchMapping("/{id}/assign")
@@ -46,21 +44,18 @@ public class TicketController {
     public ResponseEntity<?> getComments(@PathVariable(name = "ticketId") Long ticketId) { return ResponseEntity.ok(service.getComments(ticketId)); }
 
     @PostMapping("/{ticketId}/comments")
-    public ResponseEntity<?> addComment(@PathVariable(name = "ticketId") Long ticketId, @Valid @RequestBody CommentRequest request, @RequestHeader("X-User-Email") String email) {
-        AppUser currentUser = userRepository.findByEmail(email).orElseThrow();
-        return ResponseEntity.status(HttpStatus.CREATED).body(service.addComment(ticketId, request, currentUser));
+    public ResponseEntity<?> addComment(@PathVariable(name = "ticketId") Long ticketId, @Valid @RequestBody CommentRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.addComment(ticketId, request, SecurityUtils.getCurrentUser(userRepository)));
     }
 
     @PutMapping("/{ticketId}/comments/{commentId}")
-    public ResponseEntity<?> updateComment(@PathVariable(name = "ticketId") Long ticketId, @PathVariable(name = "commentId") Long commentId, @Valid @RequestBody CommentRequest request, @RequestHeader("X-User-Email") String email) {
-        AppUser currentUser = userRepository.findByEmail(email).orElseThrow();
-        return ResponseEntity.ok(service.updateComment(ticketId, commentId, request, currentUser));
+    public ResponseEntity<?> updateComment(@PathVariable(name = "ticketId") Long ticketId, @PathVariable(name = "commentId") Long commentId, @Valid @RequestBody CommentRequest request) {
+        return ResponseEntity.ok(service.updateComment(ticketId, commentId, request, SecurityUtils.getCurrentUser(userRepository)));
     }
 
     @DeleteMapping("/{ticketId}/comments/{commentId}")
-    public ResponseEntity<Void> deleteComment(@PathVariable(name = "ticketId") Long ticketId, @PathVariable(name = "commentId") Long commentId, @RequestHeader("X-User-Email") String email) {
-        AppUser currentUser = userRepository.findByEmail(email).orElseThrow();
-        service.deleteComment(ticketId, commentId, currentUser);
+    public ResponseEntity<Void> deleteComment(@PathVariable(name = "ticketId") Long ticketId, @PathVariable(name = "commentId") Long commentId) {
+        service.deleteComment(ticketId, commentId, SecurityUtils.getCurrentUser(userRepository));
         return ResponseEntity.noContent().build();
     }
 }

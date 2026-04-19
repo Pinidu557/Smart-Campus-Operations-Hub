@@ -1,10 +1,10 @@
 const API_URL = "http://localhost:8095/api";
 
-export async function api(path, options = {}, email) {
+export async function api(path, options = {}) {
   const res = await fetch(`${API_URL}${path}`, {
+    credentials: 'include',
     headers: {
       "Content-Type": "application/json",
-      ...(email ? { "X-User-Email": email } : {}),
       ...(options.headers || {}),
     },
     ...options,
@@ -17,10 +17,10 @@ export async function api(path, options = {}, email) {
   return res.json();
 }
 
-export async function getNotifications(email) {
-  return api('/notifications', {}, email);
+export async function getNotifications() {
+  return api('/notifications');
 }
 
-export async function markNotificationAsRead(id, email) {
-  return api(`/notifications/${id}/read`, { method: 'PATCH' }, email);
+export async function markNotificationAsRead(id) {
+  return api(`/notifications/${id}/read`, { method: 'PATCH' });
 }

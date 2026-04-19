@@ -17,8 +17,8 @@ export default function BookingsPage() {
 
   useEffect(() => { load(); }, []);
   const load = async () => {
-    setResources(await api('/resources', {}, user.email));
-    setBookings(await api('/bookings', {}, user.email));
+    setResources(await api('/resources'));
+    setBookings(await api('/bookings'));
   };
 
   const openBookingForm = (resource) => {
@@ -45,7 +45,7 @@ export default function BookingsPage() {
           resourceId: Number(form.resourceId),
           expectedAttendees: Number(form.expectedAttendees)
         })
-      }, user.email);
+      });
       setMessage('Booking created successfully');
       setForm(emptyForm);
       load();

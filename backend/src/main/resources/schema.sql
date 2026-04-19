@@ -53,7 +53,11 @@ create table if not exists ticket (
 create table if not exists notification (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
   recipient_id bigint not null,
+  type varchar(50),
+  title varchar(255),
   message varchar(255),
+  related_entity_type varchar(50),
+  related_entity_id bigint,
   `read` boolean,
   created_at timestamp,
   constraint fk_notification_recipient foreign key (recipient_id) references app_user(id)
