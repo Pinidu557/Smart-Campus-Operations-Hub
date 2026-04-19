@@ -33,6 +33,8 @@ export default function TicketsPage() {
   const [rejectionReason, setRejectionReason] = useState('');
   const [expandedTickets, setExpandedTickets] = useState({});
   const [showForm, setShowForm] = useState(false);
+  const [errors, setErrors] = useState({});
+  const [showGeneralError, setShowGeneralError] = useState(false);
 
   useEffect(() => { load(); }, []);
   const load = async () => {
@@ -45,8 +47,54 @@ export default function TicketsPage() {
     }
   };
 
+  const validateForm = (formData) => {
+    const newErrors = {};
+    if (!formData.title || formData.title.trim().length < 3) {
+      newErrors.title = 'Title must be at least 3 characters';
+    } else if (formData.title.length > 100) {
+      newErrors.title = 'Title must not exceed 100 characters';
+    } else if (!/[a-zA-Z]/.test(formData.title)) {
+      newErrors.title = 'Title must contain at least one letter';
+    }
+    if (!formData.resourceId) {
+      newErrors.resourceId = 'Resource is required';
+    }
+    if (!formData.category) {
+      newErrors.category = 'Category is required';
+    }
+    if (!formData.description || formData.description.trim().length < 10) {
+      newErrors.description = 'Description must be at least 10 characters';
+    } else if (formData.description.length > 1200) {
+      newErrors.description = 'Description must not exceed 1200 characters';
+    } else if (!/[a-zA-Z]/.test(formData.description)) {
+      newErrors.description = 'Description must contain at least one letter';
+    }
+    if (!formData.priority) {
+      newErrors.priority = 'Priority is required';
+    }
+    if (!formData.preferredContact || formData.preferredContact.trim().length === 0) {
+      newErrors.preferredContact = 'Email address must be a valid email (example@gmail.com)';
+    } else {
+      const contact = formData.preferredContact.trim();
+      const isEmail = /^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(contact);
+      if (!isEmail) {
+        newErrors.preferredContact = 'Email address must be a valid email (example@gmail.com)';
+      }
+    }
+    return newErrors;
+  };
+
   const createTicket = async (e) => {
     e.preventDefault();
+    const validationErrors = validateForm(form);
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      setShowGeneralError(true);
+      setTimeout(() => setShowGeneralError(false), 3000);
+      return;
+    }
+    setErrors({});
+    setShowGeneralError(false);
     const payload = {
       ...form,
       resourceId: Number(form.resourceId),
@@ -76,6 +124,15 @@ export default function TicketsPage() {
 
   const updateTicket = async (e) => {
     e.preventDefault();
+    const validationErrors = validateForm(editForm);
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      setShowGeneralError(true);
+      setTimeout(() => setShowGeneralError(false), 3000);
+      return;
+    }
+    setErrors({});
+    setShowGeneralError(false);
     const payload = {
       ...editForm,
       resourceId: Number(editForm.resourceId),
@@ -182,51 +239,77 @@ export default function TicketsPage() {
 
       {showForm && (
         <div className="tickets-form-section">
-          <form className="tickets-form-card" onSubmit={createTicket}>
+          <form className="tickets-form-card" onSubmit={createTicket} noValidate>
             <div className="tickets-form-header">
               <h3 className="tickets-form-title">
                 {/* <FileText size={20} className="tickets-form-icon" /> */}
                 Create New Ticket
               </h3>
-              <button 
-                type="button" 
+              <button
+                type="button"
                 className="tickets-form-close-btn"
                 onClick={() => setShowForm(false)}
               >
                 <X size={20} />
               </button>
             </div>
-            
+
+            {showGeneralError && (
+              <div className="form-general-error">
+                Please fill all required fields correctly
+              </div>
+            )}
+
             <div className="form-group">
-              <label className="form-label">Title *</label>
-              <input 
-                className="form-input" 
-                placeholder="Brief title for the issue" 
-                value={form.title} 
-                onChange={(e) => setForm({ ...form, title: e.target.value })} 
-                required 
+              <label className="form-label">Title <span className="required">*</span></label>
+              <input
+                className={`form-input ${errors.title ? 'form-input-error' : ''}`}
+                placeholder="Brief title for the issue"
+                value={form.title}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setForm({ ...form, title: value });
+                  if (errors.title && value.length >= 3 && value.length <= 100 && /[a-zA-Z]/.test(value)) {
+                    setErrors({ ...errors, title: null });
+                  }
+                }}
+                required
               />
+              {errors.title && <span className="form-error">{errors.title}</span>}
             </div>
 
             <div className="form-group">
-              <label className="form-label">Resource *</label>
-              <select 
-                className="form-select" 
-                value={form.resourceId} 
-                onChange={(e) => setForm({ ...form, resourceId: e.target.value })} 
+              <label className="form-label">Resource <span className="required">*</span></label>
+              <select
+                className={`form-select ${errors.resourceId ? 'form-input-error' : ''}`}
+                value={form.resourceId}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setForm({ ...form, resourceId: value });
+                  if (errors.resourceId && value) {
+                    setErrors({ ...errors, resourceId: null });
+                  }
+                }}
                 required
               >
                 <option value="">Select resource</option>
                 {resources.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
               </select>
+              {errors.resourceId && <span className="form-error">{errors.resourceId}</span>}
             </div>
 
             <div className="form-group">
-              <label className="form-label">Category *</label>
-              <select 
-                className="form-select" 
-                value={form.category} 
-                onChange={(e) => setForm({ ...form, category: e.target.value })} 
+              <label className="form-label">Category <span className="required">*</span></label>
+              <select
+                className={`form-select ${errors.category ? 'form-input-error' : ''}`}
+                value={form.category}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setForm({ ...form, category: value });
+                  if (errors.category && value) {
+                    setErrors({ ...errors, category: null });
+                  }
+                }}
                 required
               >
                 <option value="">Select category</option>
@@ -237,42 +320,64 @@ export default function TicketsPage() {
                 <option value="Security">Security</option>
                 <option value="Other">Other</option>
               </select>
+              {errors.category && <span className="form-error">{errors.category}</span>}
             </div>
 
             <div className="form-group">
-              <label className="form-label">Description *</label>
-              <textarea 
-                className="form-textarea" 
-                placeholder="Describe the issue in detail..." 
-                value={form.description} 
-                onChange={(e) => setForm({ ...form, description: e.target.value })} 
-                required 
+              <label className="form-label">Description <span className="required">*</span></label>
+              <textarea
+                className={`form-textarea ${errors.description ? 'form-input-error' : ''}`}
+                placeholder="Describe the issue in detail..."
+                value={form.description}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setForm({ ...form, description: value });
+                  if (errors.description && value.length >= 10 && value.length <= 1200 && /[a-zA-Z]/.test(value)) {
+                    setErrors({ ...errors, description: null });
+                  }
+                }}
+                required
               />
+              {errors.description && <span className="form-error">{errors.description}</span>}
             </div>
 
             <div className="form-group">
               <label className="form-label">Priority</label>
-              <select 
-                className="form-select" 
-                value={form.priority} 
-                onChange={(e) => setForm({ ...form, priority: e.target.value })}
+              <select
+                className={`form-select ${errors.priority ? 'form-input-error' : ''}`}
+                value={form.priority}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setForm({ ...form, priority: value });
+                  if (errors.priority && value) {
+                    setErrors({ ...errors, priority: null });
+                  }
+                }}
               >
                 <option value="LOW">LOW</option>
                 <option value="MEDIUM">MEDIUM</option>
                 <option value="HIGH">HIGH</option>
                 <option value="CRITICAL">CRITICAL</option>
               </select>
+              {errors.priority && <span className="form-error">{errors.priority}</span>}
             </div>
 
             <div className="form-group">
-              <label className="form-label">Preferred Contact *</label>
-              <input 
-                className="form-input" 
-                placeholder="Email or phone number" 
-                value={form.preferredContact} 
-                onChange={(e) => setForm({ ...form, preferredContact: e.target.value })} 
-                required 
+              <label className="form-label">Email Address <span className="required">*</span></label>
+              <input
+                className={`form-input ${errors.preferredContact ? 'form-input-error' : ''}`}
+                placeholder="Enter your email address"
+                value={form.preferredContact}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setForm({ ...form, preferredContact: value });
+                  if (errors.preferredContact && /^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(value)) {
+                    setErrors({ ...errors, preferredContact: null });
+                  }
+                }}
+                required
               />
+              {errors.preferredContact && <span className="form-error">{errors.preferredContact}</span>}
             </div>
 
             <div className="form-group">
@@ -306,7 +411,7 @@ export default function TicketsPage() {
 
       {showEditForm && (
         <div className="tickets-form-section">
-          <form className="tickets-form-card" onSubmit={updateTicket}>
+          <form className="tickets-form-card" onSubmit={updateTicket} noValidate>
             <div className="tickets-form-header">
               <h3 className="tickets-form-title">
                 Edit Ticket
@@ -320,36 +425,62 @@ export default function TicketsPage() {
               </button>
             </div>
 
+            {showGeneralError && (
+              <div className="form-general-error">
+                Please fill all required fields correctly
+              </div>
+            )}
+
             <div className="form-group">
-              <label className="form-label">Title *</label>
+              <label className="form-label">Title <span className="required">*</span></label>
               <input
-                className="form-input"
+                className={`form-input ${errors.title ? 'form-input-error' : ''}`}
                 placeholder="Brief title for the issue"
                 value={editForm.title}
-                onChange={(e) => setEditForm({ ...editForm, title: e.target.value })}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setEditForm({ ...editForm, title: value });
+                  if (errors.title && value.length >= 3 && value.length <= 100 && /[a-zA-Z]/.test(value)) {
+                    setErrors({ ...errors, title: null });
+                  }
+                }}
                 required
               />
+              {errors.title && <span className="form-error">{errors.title}</span>}
             </div>
 
             <div className="form-group">
-              <label className="form-label">Resource *</label>
+              <label className="form-label">Resource <span className="required">*</span></label>
               <select
-                className="form-select"
+                className={`form-select ${errors.resourceId ? 'form-input-error' : ''}`}
                 value={editForm.resourceId}
-                onChange={(e) => setEditForm({ ...editForm, resourceId: e.target.value })}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setEditForm({ ...editForm, resourceId: value });
+                  if (errors.resourceId && value) {
+                    setErrors({ ...errors, resourceId: null });
+                  }
+                }}
                 required
               >
                 <option value="">Select resource</option>
                 {resources.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
               </select>
+              {errors.resourceId && <span className="form-error">{errors.resourceId}</span>}
             </div>
 
             <div className="form-group">
-              <label className="form-label">Category *</label>
+              <label className="form-label">Category <span className="required">*</span></label>
               <select
-                className="form-select"
+                className={`form-select ${errors.category ? 'form-input-error' : ''}`}
                 value={editForm.category}
-                onChange={(e) => setEditForm({ ...editForm, category: e.target.value })}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setEditForm({ ...editForm, category: value });
+                  if (errors.category && value) {
+                    setErrors({ ...errors, category: null });
+                  }
+                }}
                 required
               >
                 <option value="">Select category</option>
@@ -360,42 +491,64 @@ export default function TicketsPage() {
                 <option value="Security">Security</option>
                 <option value="Other">Other</option>
               </select>
+              {errors.category && <span className="form-error">{errors.category}</span>}
             </div>
 
             <div className="form-group">
-              <label className="form-label">Description *</label>
+              <label className="form-label">Description <span className="required">*</span></label>
               <textarea
-                className="form-textarea"
+                className={`form-textarea ${errors.description ? 'form-input-error' : ''}`}
                 placeholder="Describe the issue in detail..."
                 value={editForm.description}
-                onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setEditForm({ ...editForm, description: value });
+                  if (errors.description && value.length >= 10 && value.length <= 1200 && /[a-zA-Z]/.test(value)) {
+                    setErrors({ ...errors, description: null });
+                  }
+                }}
                 required
               />
+              {errors.description && <span className="form-error">{errors.description}</span>}
             </div>
 
             <div className="form-group">
               <label className="form-label">Priority</label>
               <select
-                className="form-select"
+                className={`form-select ${errors.priority ? 'form-input-error' : ''}`}
                 value={editForm.priority}
-                onChange={(e) => setEditForm({ ...editForm, priority: e.target.value })}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setEditForm({ ...editForm, priority: value });
+                  if (errors.priority && value) {
+                    setErrors({ ...errors, priority: null });
+                  }
+                }}
               >
                 <option value="LOW">LOW</option>
                 <option value="MEDIUM">MEDIUM</option>
                 <option value="HIGH">HIGH</option>
                 <option value="CRITICAL">CRITICAL</option>
               </select>
+              {errors.priority && <span className="form-error">{errors.priority}</span>}
             </div>
 
             <div className="form-group">
-              <label className="form-label">Preferred Contact *</label>
+              <label className="form-label">Email Address <span className="required">*</span></label>
               <input
-                className="form-input"
-                placeholder="Email or phone number"
+                className={`form-input ${errors.preferredContact ? 'form-input-error' : ''}`}
+                placeholder="Enter your email address"
                 value={editForm.preferredContact}
-                onChange={(e) => setEditForm({ ...editForm, preferredContact: e.target.value })}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setEditForm({ ...editForm, preferredContact: value });
+                  if (errors.preferredContact && /^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(value)) {
+                    setErrors({ ...errors, preferredContact: null });
+                  }
+                }}
                 required
               />
+              {errors.preferredContact && <span className="form-error">{errors.preferredContact}</span>}
             </div>
 
             <div className="form-group">
