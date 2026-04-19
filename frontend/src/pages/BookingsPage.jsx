@@ -150,11 +150,16 @@ export default function BookingsPage() {
   };
 
   const decide = async (id, approved) => {
-    await api(`/bookings/${id}/decision`, {
-      method: 'PATCH',
-      body: JSON.stringify({ approved, reason: approved ? 'Approved by admin' : 'Rejected by admin' })
-    });
-    load();
+    const action = approved ? 'approve' : 'reject';
+    const confirmation = window.confirm(`Are you sure you want to ${action} this booking?`);
+    
+    if (confirmation) {
+      await api(`/bookings/${id}/decision`, {
+        method: 'PATCH',
+        body: JSON.stringify({ approved, reason: approved ? 'Approved by admin' : 'Rejected by admin' })
+      });
+      load();
+    }
   };
 
   const cancel = async (id) => { await api(`/bookings/${id}/cancel`, { method: 'PATCH' }); load(); };
