@@ -21,11 +21,11 @@ public class Ticket {
     @Enumerated(EnumType.STRING)
     private TicketStatus status;
     private String resolutionNotes;
-    @Column(length = 500)
+    @Column(length = 10000)
     private String imageAttachment1;
-    @Column(length = 500)
+    @Column(length = 10000)
     private String imageAttachment2;
-    @Column(length = 500)
+    @Column(length = 10000)
     private String imageAttachment3;
 
     public Long getId() { return id; }
