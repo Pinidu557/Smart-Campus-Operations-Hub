@@ -48,6 +48,9 @@ export default function AdminResourcesPage() {
       };
       
       if (editingResource) {
+        if (!confirm("Are you sure you want to update this resource?")) {
+          return;
+        }
         await api(
           `/resources/${editingResource.id}`,
           { method: "PUT", body: JSON.stringify(payload) }
