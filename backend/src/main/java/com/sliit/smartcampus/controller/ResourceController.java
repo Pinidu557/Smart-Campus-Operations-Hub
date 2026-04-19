@@ -18,7 +18,7 @@ public class ResourceController {
     public ResponseEntity<?> getAll() { return ResponseEntity.ok(service.findAll()); }
     
     @GetMapping("/{id}")
-    public ResponseEntity<?> getById(@PathVariable Long id) { return ResponseEntity.ok(service.findById(id)); }
+    public ResponseEntity<?> getById(@PathVariable(value = "id") Long id) { return ResponseEntity.ok(service.findById(id)); }
     
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
@@ -26,9 +26,9 @@ public class ResourceController {
     
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<?> update(@PathVariable Long id, @Valid @RequestBody ResourceRequest request) { return ResponseEntity.ok(service.update(id, request)); }
+    public ResponseEntity<?> update(@PathVariable(value = "id") Long id, @Valid @RequestBody ResourceRequest request) { return ResponseEntity.ok(service.update(id, request)); }
     
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<Void> delete(@PathVariable Long id) { service.delete(id); return ResponseEntity.noContent().build(); }
+    public ResponseEntity<Void> delete(@PathVariable(value = "id") Long id) { service.delete(id); return ResponseEntity.noContent().build(); }
 }

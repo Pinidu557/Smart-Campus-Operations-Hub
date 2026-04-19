@@ -20,5 +20,5 @@ public class NotificationController {
     }
 
     @PatchMapping("/{id}/read")
-    public ResponseEntity<?> markRead(@PathVariable("id") Long id) { return ResponseEntity.ok(service.markRead(id)); }
+    public ResponseEntity<?> markRead(@PathVariable(value = "id") Long id) { return ResponseEntity.ok(service.markRead(id)); }
 }

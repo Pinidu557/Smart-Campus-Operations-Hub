@@ -31,12 +31,12 @@ public class BookingController {
     }
 
     @PatchMapping("/{id}/decision")
-    public ResponseEntity<?> decide(@PathVariable Long id, @Valid @RequestBody BookingDecisionRequest request) {
+    public ResponseEntity<?> decide(@PathVariable(value = "id") Long id, @Valid @RequestBody BookingDecisionRequest request) {
         return ResponseEntity.ok(service.decide(id, request));
     }
 
     @PatchMapping("/{id}/cancel")
-    public ResponseEntity<?> cancel(@PathVariable Long id) {
+    public ResponseEntity<?> cancel(@PathVariable(value = "id") Long id) {
         AppUser currentUser = SecurityUtils.getCurrentUser(userRepository);
         return ResponseEntity.ok(service.cancel(id, currentUser));
     }
