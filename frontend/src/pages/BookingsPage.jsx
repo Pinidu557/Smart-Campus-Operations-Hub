@@ -372,11 +372,30 @@ export default function BookingsPage() {
                     <br />
                     {bookingStatus.bookedPeriod}
                   </>
+                ) : resource.status === 'OUT_OF_SERVICE' ? (
+                  <>
+                    <span style={{ 
+                      backgroundColor: '#6b7280', 
+                      color: 'white', 
+                      padding: '4px 8px', 
+                      borderRadius: '4px', 
+                      fontSize: '12px',
+                      fontWeight: 'bold',
+                      display: 'inline-block',
+                      marginBottom: '8px'
+                    }}>
+                      OUT OF SERVICE
+                    </span>
+                    <br />
+                    <span style={{ fontSize: '12px', color: '#666' }}>
+                      Resource unavailable
+                    </span>
+                  </>
                 ) : (
                   'Available for booking'
                 )}
               </p>
-              {user?.role !== 'ADMIN' && !bookingStatus.isBooked && (
+              {user?.role !== 'ADMIN' && !bookingStatus.isBooked && resource.status !== 'OUT_OF_SERVICE' && (
                 <button className="resource-book-btn" onClick={() => openBookingForm(resource)}>
                   <Plus size={18} />
                   Make Booking
