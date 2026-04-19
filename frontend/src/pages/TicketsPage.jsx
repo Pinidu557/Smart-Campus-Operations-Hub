@@ -91,6 +91,13 @@ export default function TicketsPage() {
     load();
   };
 
+  const deleteTicket = async (id) => {
+    if (window.confirm('Are you sure you want to delete this ticket?')) {
+      await api(`/tickets/${id}`, { method: 'DELETE' });
+      load();
+    }
+  };
+
   const handleImageUpload = (e) => {
     const files = Array.from(e.target.files).slice(0, 3);
     if (files.length > 0) {
@@ -467,11 +474,18 @@ export default function TicketsPage() {
                           {t.priority}
                         </span>
                         {t.createdBy?.id === user.id && t.status === 'OPEN' && (
-                          <Edit
-                            size={18}
-                            className="ticket-edit-icon"
-                            onClick={(e) => { e.stopPropagation(); openEditForm(t); }}
-                          />
+                          <>
+                            <Edit
+                              size={18}
+                              className="ticket-edit-icon"
+                              onClick={(e) => { e.stopPropagation(); openEditForm(t); }}
+                            />
+                            <Trash2
+                              size={18}
+                              className="ticket-delete-icon"
+                              onClick={(e) => { e.stopPropagation(); deleteTicket(t.id); }}
+                            />
+                          </>
                         )}
                         {expandedTickets[t.id] ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
                       </div>

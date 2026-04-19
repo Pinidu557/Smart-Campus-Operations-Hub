@@ -39,6 +39,13 @@ public class TicketController {
         return ResponseEntity.ok(service.update(id, request, currentUser));
     }
 
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable(value = "id") Long id) {
+        AppUser currentUser = SecurityUtils.getCurrentUser(userRepository);
+        service.delete(id, currentUser);
+        return ResponseEntity.noContent().build();
+    }
+
     @PatchMapping("/{id}/assign")
     public ResponseEntity<?> assign(@PathVariable(value = "id") Long id, @Valid @RequestBody AssignTicketRequest request) {
         return ResponseEntity.ok(service.assign(id, request));

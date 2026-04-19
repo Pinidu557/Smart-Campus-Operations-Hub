@@ -2559,6 +2559,16 @@ textarea {
   color: #059669;
 }
 
+.ticket-delete-icon {
+  color: #6b7280;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.ticket-delete-icon:hover {
+  color: #ef4444;
+}
+
 .ticket-status-badge,
 .ticket-priority-badge {
   color: white;

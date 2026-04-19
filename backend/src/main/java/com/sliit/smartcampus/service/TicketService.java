@@ -117,5 +117,16 @@ public class TicketService {
         commentRepository.delete(comment);
     }
 
+    public void delete(Long id, AppUser currentUser) {
+        Ticket ticket = findTicket(id);
+        if (!ticket.getCreatedBy().getId().equals(currentUser.getId()) && currentUser.getRole() != Role.ADMIN) {
+            throw new BadRequestException("Only the ticket creator can delete this ticket");
+        }
+        if (ticket.getStatus() != TicketStatus.OPEN) {
+            throw new BadRequestException("Only open tickets can be deleted");
+        }
+        ticketRepository.delete(ticket);
+    }
+
     private Ticket findTicket(Long id) { return ticketRepository.findById(id).orElseThrow(() -> new NotFoundException("Ticket not found")); }
 }
