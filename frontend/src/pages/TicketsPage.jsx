@@ -83,7 +83,24 @@ export default function TicketsPage() {
     if (!newComments[ticketId]?.trim()) return;
     await api(`/tickets/${ticketId}/comments`, { method: 'POST', body: JSON.stringify({ content: newComments[ticketId] }) });
     setNewComments(prev => ({ ...prev, [ticketId]: '' }));
-    load();
+    
+    // Then call the API to persist it (don't reload, keep optimistic update)
+    try {
+      const savedComment = await api(`/tickets/${ticketId}/comments`, { method: 'POST', body: JSON.stringify({ content: commentContent }) }, user.email);
+      console.log('Saved comment from server:', savedComment);
+      // Update the optimistic comment with the real server data
+      setComments(prev => ({
+        ...prev,
+        [ticketId]: (prev[ticketId] || []).map(c => c.id === newComment.id ? savedComment : c)
+      }));
+    } catch (error) {
+      // If the API call fails, remove the optimistic comment
+      console.error('Failed to add comment:', error);
+      setComments(prev => ({
+        ...prev,
+        [ticketId]: (prev[ticketId] || []).filter(c => c.id !== newComment.id)
+      }));
+    }
   };
 
   const updateComment = async (ticketId, commentId, content) => {
