@@ -29,7 +29,7 @@ textarea {
 }
 
 button {
-  background: #1d4ed8;
+  background: #059669;
   color: white;
   cursor: pointer;
   border: none;
@@ -739,8 +739,7 @@ textarea {
 .form-group input:focus,
 .form-group textarea:focus {
   outline: none;
-  border-color: #1d4ed8;
-  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.1);
+  border-color: #059669;
 }
 
 .submit-btn {
@@ -1866,7 +1865,6 @@ textarea {
   outline: none;
   border-color: #059669;
   background: white;
-  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1);
 }
 
 .form-textarea {
@@ -2106,9 +2104,9 @@ textarea {
   gap: 0.75rem;
   flex-wrap: wrap;
   padding: 1rem;
-  background: white;
-  border-radius: 12px;
-  border: 1px solid #e5e7eb;
+  /* background: white; */
+  /* border-radius: 12px; */
+  /* border: 1px solid #e5e7eb; */
 }
 
 .ticket-action-btn {
