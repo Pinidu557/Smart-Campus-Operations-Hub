@@ -67,6 +67,23 @@ public class TicketService {
         return saved;
     }
 
+    public Ticket update(Long id, TicketRequest request, AppUser currentUser) {
+        Ticket ticket = findTicket(id);
+        if (!ticket.getCreatedBy().getId().equals(currentUser.getId()) && currentUser.getRole() != Role.ADMIN) {
+            throw new BadRequestException("Only the ticket creator can edit this ticket");
+        }
+        ticket.setResource(resourceRepository.findById(request.resourceId()).orElseThrow(() -> new NotFoundException("Resource not found")));
+        ticket.setTitle(request.title());
+        ticket.setCategory(request.category());
+        ticket.setDescription(request.description());
+        ticket.setPriority(request.priority());
+        ticket.setPreferredContact(request.preferredContact());
+        if (request.imageAttachment1() != null) ticket.setImageAttachment1(request.imageAttachment1());
+        if (request.imageAttachment2() != null) ticket.setImageAttachment2(request.imageAttachment2());
+        if (request.imageAttachment3() != null) ticket.setImageAttachment3(request.imageAttachment3());
+        return ticketRepository.save(ticket);
+    }
+
     public List<TicketComment> getComments(Long ticketId) { findTicket(ticketId); return commentRepository.findByTicketId(ticketId); }
 
     public TicketComment addComment(Long ticketId, CommentRequest request, AppUser currentUser) {

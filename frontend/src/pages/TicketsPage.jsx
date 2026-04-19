@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { AppContext } from '../App';
 import { api } from '../api';
-import { AlertCircle, Clock, User, FileText, Image as ImageIcon, MessageSquare, Check, X, Trash2, ChevronDown, ChevronUp, Plus } from 'lucide-react';
+import { AlertCircle, Clock, User, FileText, Image as ImageIcon, MessageSquare, Check, X, Trash2, ChevronDown, ChevronUp, Plus, Edit } from 'lucide-react';
 
 const emptyForm = { title: '', resourceId: '', category: '', description: '', priority: 'MEDIUM', preferredContact: '', imageAttachments: [] };
 
@@ -25,6 +25,9 @@ export default function TicketsPage() {
   const [resources, setResources] = useState([]);
   const [tickets, setTickets] = useState([]);
   const [form, setForm] = useState(emptyForm);
+  const [editForm, setEditForm] = useState(emptyForm);
+  const [editingTicketId, setEditingTicketId] = useState(null);
+  const [showEditForm, setShowEditForm] = useState(false);
   const [comments, setComments] = useState({});
   const [newComments, setNewComments] = useState({});
   const [rejectionReason, setRejectionReason] = useState('');
@@ -54,6 +57,37 @@ export default function TicketsPage() {
     delete payload.imageAttachments;
     await api('/tickets', { method: 'POST', body: JSON.stringify(payload) });
     setForm(emptyForm);
+    load();
+  };
+
+  const openEditForm = (ticket) => {
+    setEditForm({
+      title: ticket.title,
+      resourceId: ticket.resource?.id,
+      category: ticket.category,
+      description: ticket.description,
+      priority: ticket.priority,
+      preferredContact: ticket.preferredContact,
+      imageAttachments: [ticket.imageAttachment1, ticket.imageAttachment2, ticket.imageAttachment3].filter(Boolean)
+    });
+    setEditingTicketId(ticket.id);
+    setShowEditForm(true);
+  };
+
+  const updateTicket = async (e) => {
+    e.preventDefault();
+    const payload = {
+      ...editForm,
+      resourceId: Number(editForm.resourceId),
+      imageAttachment1: editForm.imageAttachments[0] || null,
+      imageAttachment2: editForm.imageAttachments[1] || null,
+      imageAttachment3: editForm.imageAttachments[2] || null
+    };
+    delete payload.imageAttachments;
+    await api(`/tickets/${editingTicketId}`, { method: 'PUT', body: JSON.stringify(payload) });
+    setEditForm(emptyForm);
+    setEditingTicketId(null);
+    setShowEditForm(false);
     load();
   };
 
@@ -257,7 +291,142 @@ export default function TicketsPage() {
 
             <button type="submit" className="tickets-submit-btn">
               {/* <AlertCircle size={18} /> */}
-              Create Ticket
+              Submit
+            </button>
+          </form>
+        </div>
+      )}
+
+      {showEditForm && (
+        <div className="tickets-form-section">
+          <form className="tickets-form-card" onSubmit={updateTicket}>
+            <div className="tickets-form-header">
+              <h3 className="tickets-form-title">
+                Edit Ticket
+              </h3>
+              <button
+                type="button"
+                className="tickets-form-close-btn"
+                onClick={() => setShowEditForm(false)}
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Title *</label>
+              <input
+                className="form-input"
+                placeholder="Brief title for the issue"
+                value={editForm.title}
+                onChange={(e) => setEditForm({ ...editForm, title: e.target.value })}
+                required
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Resource *</label>
+              <select
+                className="form-select"
+                value={editForm.resourceId}
+                onChange={(e) => setEditForm({ ...editForm, resourceId: e.target.value })}
+                required
+              >
+                <option value="">Select resource</option>
+                {resources.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
+              </select>
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Category *</label>
+              <select
+                className="form-select"
+                value={editForm.category}
+                onChange={(e) => setEditForm({ ...editForm, category: e.target.value })}
+                required
+              >
+                <option value="">Select category</option>
+                <option value="Equipment">Equipment</option>
+                <option value="Software">Software</option>
+                <option value="Network">Network</option>
+                <option value="Facilities">Facilities</option>
+                <option value="Security">Security</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Description *</label>
+              <textarea
+                className="form-textarea"
+                placeholder="Describe the issue in detail..."
+                value={editForm.description}
+                onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
+                required
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Priority</label>
+              <select
+                className="form-select"
+                value={editForm.priority}
+                onChange={(e) => setEditForm({ ...editForm, priority: e.target.value })}
+              >
+                <option value="LOW">LOW</option>
+                <option value="MEDIUM">MEDIUM</option>
+                <option value="HIGH">HIGH</option>
+                <option value="CRITICAL">CRITICAL</option>
+              </select>
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Preferred Contact *</label>
+              <input
+                className="form-input"
+                placeholder="Email or phone number"
+                value={editForm.preferredContact}
+                onChange={(e) => setEditForm({ ...editForm, preferredContact: e.target.value })}
+                required
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">
+                <ImageIcon size={16} style={{ marginRight: '8px' }} />
+                Image Attachments (up to 3)
+              </label>
+              <input
+                className="form-file-input"
+                type="file"
+                accept="image/*"
+                multiple
+                onChange={(e) => {
+                  const files = Array.from(e.target.files).slice(0, 3);
+                  if (files.length > 0) {
+                    Promise.all(files.map(file => {
+                      return new Promise((resolve) => {
+                        const reader = new FileReader();
+                        reader.onloadend = () => resolve(reader.result);
+                        reader.readAsDataURL(file);
+                      });
+                    })).then(imageDataArray => {
+                      setEditForm({ ...editForm, imageAttachments: imageDataArray });
+                    });
+                  }
+                }}
+              />
+              {editForm.imageAttachments.length > 0 && (
+                <div className="image-previews">
+                  {editForm.imageAttachments.map((img, idx) => (
+                    <img key={idx} src={img} alt={`Preview ${idx + 1}`} className="image-preview" />
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <button type="submit" className="tickets-submit-btn">
+              Submit
             </button>
           </form>
         </div>
@@ -285,18 +454,25 @@ export default function TicketsPage() {
                         {/* <span className="ticket-category">{t.category}</span> */}
                       </div>
                       <div className="ticket-header-right">
-                        <span 
-                          className="ticket-status-badge" 
+                        <span
+                          className="ticket-status-badge"
                           style={{ backgroundColor: statusColors[t.status] }}
                         >
                           {t.status}
                         </span>
-                        <span 
-                          className="ticket-priority-badge" 
+                        <span
+                          className="ticket-priority-badge"
                           style={{ backgroundColor: priorityColors[t.priority] }}
                         >
                           {t.priority}
                         </span>
+                        {t.createdBy?.id === user.id && t.status === 'OPEN' && (
+                          <Edit
+                            size={18}
+                            className="ticket-edit-icon"
+                            onClick={(e) => { e.stopPropagation(); openEditForm(t); }}
+                          />
+                        )}
                         {expandedTickets[t.id] ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
                       </div>
                     </div>

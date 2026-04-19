@@ -33,6 +33,12 @@ public class TicketController {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.create(request, currentUser));
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<?> update(@PathVariable(value = "id") Long id, @Valid @RequestBody TicketRequest request) {
+        AppUser currentUser = SecurityUtils.getCurrentUser(userRepository);
+        return ResponseEntity.ok(service.update(id, request, currentUser));
+    }
+
     @PatchMapping("/{id}/assign")
     public ResponseEntity<?> assign(@PathVariable(value = "id") Long id, @Valid @RequestBody AssignTicketRequest request) {
         return ResponseEntity.ok(service.assign(id, request));
