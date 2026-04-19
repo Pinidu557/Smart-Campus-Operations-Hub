@@ -523,7 +523,7 @@ export default function AdminResourcesPage() {
                       }}
                     >
                       <option value="ACTIVE">ACTIVE</option>
-                      <option value="OUT_OF_SERVICE">OUT_OF_SERVICE</option>
+                      <option value="OUT_OF_SERVICE">OUT OF SERVICE</option>
                     </select>
                   </div>
                 )}
