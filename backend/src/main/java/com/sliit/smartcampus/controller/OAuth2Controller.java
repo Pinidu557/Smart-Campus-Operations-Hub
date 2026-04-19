@@ -25,7 +25,7 @@ public class OAuth2Controller {
     public RedirectView oauth2Success(@AuthenticationPrincipal OAuth2User oauth2User) {
         if (oauth2User == null) {
             RedirectView redirectView = new RedirectView();
-            redirectView.setUrl("http://localhost:5174/login?error=oauth2_failed");
+            redirectView.setUrl("http://localhost:5173/login?error=oauth2_failed");
             return redirectView;
         }
 
@@ -64,14 +64,14 @@ public class OAuth2Controller {
 
         String encodedUserData = URLEncoder.encode(userData, StandardCharsets.UTF_8);
         RedirectView redirectView = new RedirectView();
-        redirectView.setUrl("http://localhost:5174/login?oauth2_success=true&user=" + encodedUserData);
+        redirectView.setUrl("http://localhost:5173/login?oauth2_success=true&user=" + encodedUserData);
         return redirectView;
     }
 
     @GetMapping("/failure")
     public RedirectView oauth2Failure() {
         RedirectView redirectView = new RedirectView();
-        redirectView.setUrl("http://localhost:5174/login?error=oauth2_failed");
+        redirectView.setUrl("http://localhost:5173/login?error=oauth2_failed");
         return redirectView;
     }
 }

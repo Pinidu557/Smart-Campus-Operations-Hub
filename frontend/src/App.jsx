@@ -7,11 +7,12 @@ import ResourcesPage from './pages/ResourcesPage';
 import BookingsPage from './pages/BookingsPage';
 import TicketsPage from './pages/TicketsPage';
 import NotificationsPage from './pages/NotificationsPage';
+import UsersManagementPage from './pages/UsersManagementPage';
 import StudentHomePage from './pages/StudentHomePage';
 import StudentAboutUsPage from './pages/StudentAboutUsPage';
 import StudentContactUsPage from './pages/StudentContactUsPage';
 import NotificationPanel from './components/NotificationPanel';
-import { LogIn } from 'lucide-react';
+import { LogIn, Users as UsersIcon } from 'lucide-react';
 
 const ProtectedRoute = ({ children, requiredRoles }) => {
   const user = JSON.parse(localStorage.getItem('smart-campus-user'));
@@ -88,6 +89,9 @@ export default function App() {
             <NavLink to="/bookings" className={({ isActive }) => isActive ? "active" : ""}>Bookings</NavLink>
             <NavLink to="/tickets" className={({ isActive }) => isActive ? "active" : ""}>Tickets</NavLink>
             <NavLink to="/notifications" className={({ isActive }) => isActive ? "active" : ""}>Notifications</NavLink>
+            {user.role === 'ADMIN' && (
+              <NavLink to="/users" className={({ isActive }) => isActive ? "active" : ""}>Users</NavLink>
+            )}
           </nav>
           <button onClick={() => value.setUser(null)}>Logout</button>
         </aside>
@@ -120,6 +124,11 @@ export default function App() {
               <Route path="/notifications" element={
                 <ProtectedRoute>
                   <NotificationsPage />
+                </ProtectedRoute>
+              } />
+              <Route path="/users" element={
+                <ProtectedRoute requiredRoles={['ADMIN']}>
+                  <UsersManagementPage />
                 </ProtectedRoute>
               } />
               <Route path="*" element={<Navigate to="/" replace />} />
