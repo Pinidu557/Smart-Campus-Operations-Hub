@@ -63,12 +63,15 @@ export default function AdminResourcesPage() {
   };
   
   const resetForm = () => {
+    const now = new Date();
+    const localDateTime = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    
     setForm({
       name: "",
       type: "",
       capacity: 1,
       location: "",
-      startTime: "",
+      startTime: localDateTime,
       endTime: "",
       status: "ACTIVE",
     });
@@ -279,9 +282,12 @@ export default function AdminResourcesPage() {
                 <div>
                   <label style={{ display: "block", marginBottom: "0.5rem", fontWeight: "600", color: "#374151", fontSize: "0.9rem" }}>Name</label>
                   <input
-                    placeholder="Enter resource name"
+                    placeholder="e.g., Lecture Hall F1304"
                     value={form.name}
-                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    onChange={(e) => {
+                      const value = e.target.value.replace(/[^a-zA-Z0-9\s]/g, '');
+                      setForm({ ...form, name: value });
+                    }}
                     required
                     style={{
                       width: "100%",
@@ -298,9 +304,12 @@ export default function AdminResourcesPage() {
                 <div>
                   <label style={{ display: "block", marginBottom: "0.5rem", fontWeight: "600", color: "#374151", fontSize: "0.9rem" }}>Type</label>
                   <input
-                    placeholder="Enter resource type"
+                    placeholder="e.g., Classroom Lab204"
                     value={form.type}
-                    onChange={(e) => setForm({ ...form, type: e.target.value })}
+                    onChange={(e) => {
+                      const value = e.target.value.replace(/[^a-zA-Z0-9\s]/g, '');
+                      setForm({ ...form, type: value });
+                    }}
                     required
                     style={{
                       width: "100%",
@@ -359,7 +368,7 @@ export default function AdminResourcesPage() {
                   <input
                     type="datetime-local"
                     value={form.startTime}
-                    min={new Date().toISOString().slice(0, 16)}
+                    min={new Date(new Date().getTime() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16)}
                     onChange={(e) => setForm({ ...form, startTime: e.target.value })}
                     required
                     style={{
