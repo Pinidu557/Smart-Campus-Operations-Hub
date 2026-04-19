@@ -3,7 +3,7 @@ import { AppContext } from '../App';
 import { api } from '../api';
 import { AlertCircle, Clock, User, FileText, Image as ImageIcon, MessageSquare, Check, X, Trash2, ChevronDown, ChevronUp, Plus } from 'lucide-react';
 
-const emptyForm = { resourceId: '', category: '', description: '', priority: 'MEDIUM', preferredContact: '', imageAttachments: [] };
+const emptyForm = { title: '', resourceId: '', category: '', description: '', priority: 'MEDIUM', preferredContact: '', imageAttachments: [] };
 
 const priorityColors = {
   LOW: '#10b981',
@@ -157,6 +157,17 @@ export default function TicketsPage() {
             </div>
             
             <div className="form-group">
+              <label className="form-label">Title *</label>
+              <input 
+                className="form-input" 
+                placeholder="Brief title for the issue" 
+                value={form.title} 
+                onChange={(e) => setForm({ ...form, title: e.target.value })} 
+                required 
+              />
+            </div>
+
+            <div className="form-group">
               <label className="form-label">Resource *</label>
               <select 
                 className="form-select" 
@@ -171,13 +182,20 @@ export default function TicketsPage() {
 
             <div className="form-group">
               <label className="form-label">Category *</label>
-              <input 
-                className="form-input" 
-                placeholder="e.g., Equipment, Software, Network" 
+              <select 
+                className="form-select" 
                 value={form.category} 
                 onChange={(e) => setForm({ ...form, category: e.target.value })} 
-                required 
-              />
+                required
+              >
+                <option value="">Select category</option>
+                <option value="Equipment">Equipment</option>
+                <option value="Software">Software</option>
+                <option value="Network">Network</option>
+                <option value="Facilities">Facilities</option>
+                <option value="Security">Security</option>
+                <option value="Other">Other</option>
+              </select>
             </div>
 
             <div className="form-group">
@@ -263,7 +281,8 @@ export default function TicketsPage() {
                   <div key={t.id} className="ticket-card">
                     <div className="ticket-header" onClick={() => toggleTicketExpansion(t.id)}>
                       <div className="ticket-header-left">
-                        <span className="ticket-category">{t.category}</span>
+                        <span className="ticket-title">{t.title}</span>
+                        {/* <span className="ticket-category">{t.category}</span> */}
                       </div>
                       <div className="ticket-header-right">
                         <span 

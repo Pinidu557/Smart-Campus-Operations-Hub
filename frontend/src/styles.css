@@ -1839,6 +1839,7 @@ textarea {
   from {
     opacity: 0;
   }
+
   to {
     opacity: 1;
   }
@@ -1862,6 +1863,7 @@ textarea {
     transform: translateY(30px);
     opacity: 0;
   }
+
   to {
     transform: translateY(0);
     opacity: 1;
@@ -2231,6 +2233,12 @@ textarea {
 .ticket-id {
   font-weight: 700;
   color: #059669;
+  font-size: 1.1rem;
+}
+
+.ticket-title {
+  font-weight: 700;
+  color: #111827;
   font-size: 1.1rem;
 }
 

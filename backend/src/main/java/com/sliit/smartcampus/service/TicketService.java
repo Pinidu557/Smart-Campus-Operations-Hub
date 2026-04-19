@@ -37,6 +37,7 @@ public class TicketService {
         Ticket ticket = new Ticket();
         ticket.setResource(resourceRepository.findById(request.resourceId()).orElseThrow(() -> new NotFoundException("Resource not found")));
         ticket.setCreatedBy(currentUser);
+        ticket.setTitle(request.title());
         ticket.setCategory(request.category());
         ticket.setDescription(request.description());
         ticket.setPriority(request.priority());
