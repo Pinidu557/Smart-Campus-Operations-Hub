@@ -328,6 +328,7 @@ export default function ResourcesPage() {
                   transition: 'all 0.3s ease',
                   width: '100%',
                   textAlign: 'center',
+                  whiteSpace: 'nowrap',
                   boxShadow: '0 4px 15px rgba(5, 150, 105, 0.3)',
                   position: 'relative',
                   overflow: 'hidden'
