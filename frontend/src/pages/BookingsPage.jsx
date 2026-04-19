@@ -36,22 +36,26 @@ export default function BookingsPage() {
   };
 
   const getResourceBookingStatus = (resourceId) => {
-    const userBookings = bookings.filter(booking => 
+    // Check ALL approved bookings for this resource
+    const approvedBookings = bookings.filter(booking => 
       booking.resource?.id === resourceId && 
-      booking.requestedBy?.email === user?.email &&
       booking.status === 'APPROVED'
     );
     
-    if (userBookings.length > 0) {
-      const activeBooking = userBookings[0];
+    if (approvedBookings.length > 0) {
+      const activeBooking = approvedBookings[0];
+      const isCurrentUserBooking = activeBooking.requestedBy?.email === user?.email;
+      
       return {
         isBooked: true,
         booking: activeBooking,
-        bookedPeriod: `${new Date(activeBooking.startTime).toLocaleDateString()} ${new Date(activeBooking.startTime).toLocaleTimeString()} - ${new Date(activeBooking.endTime).toLocaleTimeString()}`
+        bookedPeriod: `${new Date(activeBooking.startTime).toLocaleDateString()} ${new Date(activeBooking.startTime).toLocaleTimeString()} - ${new Date(activeBooking.endTime).toLocaleTimeString()}`,
+        isCurrentUserBooking,
+        bookedBy: isCurrentUserBooking ? 'You' : activeBooking.requestedBy?.fullName || 'Another user'
       };
     }
     
-    return { isBooked: false, booking: null, bookedPeriod: null };
+    return { isBooked: false, booking: null, bookedPeriod: null, isCurrentUserBooking: false, bookedBy: null };
   };
 
   const openBookingForm = (resource) => {
@@ -357,6 +361,10 @@ export default function BookingsPage() {
                       BOOKED
                     </span>
                     <br />
+                    <span style={{ fontSize: '12px', color: '#666' }}>
+                      Booked by: {bookingStatus.bookedBy}
+                    </span>
+                    <br />
                     {bookingStatus.bookedPeriod}
                   </>
                 ) : (
@@ -369,7 +377,7 @@ export default function BookingsPage() {
                   Make Booking
                 </button>
               )}
-              {user?.role !== 'ADMIN' && bookingStatus.isBooked && (
+              {user?.role !== 'ADMIN' && bookingStatus.isBooked && bookingStatus.isCurrentUserBooking && (
                 <button 
                   className="resource-book-btn" 
                   style={{ backgroundColor: '#dc2626' }}
