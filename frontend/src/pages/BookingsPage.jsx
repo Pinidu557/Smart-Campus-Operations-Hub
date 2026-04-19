@@ -416,60 +416,98 @@ export default function BookingsPage() {
             <div className="bookings-list">
               {(() => {
                 const userBookings = user?.role === 'ADMIN' ? bookings : bookings.filter(b => b.requestedBy?.email === user?.email);
+                
+                const approvedBookings = userBookings.filter(b => b.status === 'APPROVED');
+                const pendingBookings = userBookings.filter(b => b.status === 'PENDING');
+                const cancelledBookings = userBookings.filter(b => b.status === 'CANCELLED');
+                
+                const renderBookingSection = (title, bookings, statusColor) => (
+                  <div key={title} style={{ marginBottom: '24px' }}>
+                    <h3 style={{ 
+                      color: statusColor, 
+                      fontSize: '18px', 
+                      fontWeight: 'bold', 
+                      marginBottom: '12px',
+                      borderBottom: `2px solid ${statusColor}`,
+                      paddingBottom: '8px'
+                    }}>
+                      {title} ({bookings.length})
+                    </h3>
+                    {bookings.length === 0 ? (
+                      <div style={{ 
+                        padding: '16px', 
+                        backgroundColor: '#f9fafb', 
+                        borderRadius: '8px', 
+                        textAlign: 'center',
+                        color: '#6b7280',
+                        fontStyle: 'italic'
+                      }}>
+                        No {title.toLowerCase()} bookings
+                      </div>
+                    ) : (
+                      bookings.map(b => (
+                        <div key={b.id} className="booking-item">
+                          <div className="booking-item-header">
+                            <div className="booking-item-title">
+                              <Building2 size={18} className="booking-item-icon" />
+                              <h3>{b.resource?.name}</h3>
+                            </div>
+                            <span className={`booking-status-badge ${getStatusBadge(b.status)}`}>
+                              {b.status}
+                            </span>
+                          </div>
+                          <div className="booking-item-details">
+                            <div className="booking-detail">
+                              <Clock size={16} className="booking-detail-icon" />
+                              <span>{formatDate(b.startTime)} - {formatDate(b.endTime)}</span>
+                            </div>
+                            <div className="booking-detail">
+                              <Users size={16} className="booking-detail-icon" />
+                              <span>{b.expectedAttendees} attendees</span>
+                            </div>
+                            <div className="booking-detail">
+                              <MapPin size={16} className="booking-detail-icon" />
+                              <span>{b.purpose}</span>
+                            </div>
+                          </div>
+                          <div className="booking-item-actions">
+                            {user.role === 'ADMIN' && b.status === 'PENDING' && (
+                              <>
+                                <button className="booking-action-btn approve" onClick={() => decide(b.id, true)}>
+                                  <Check size={16} />
+                                  Approve
+                                </button>
+                                <button className="booking-action-btn reject" onClick={() => decide(b.id, false)}>
+                                  <X size={16} />
+                                  Reject
+                                </button>
+                              </>
+                            )}
+                            {(user.role === 'ADMIN' || user.email === b.requestedBy?.email) && b.status !== 'CANCELLED' && (
+                              <button className="booking-action-btn cancel" onClick={() => cancelBooking(b.id)}>
+                                <Trash2 size={16} />
+                                Cancel
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                );
+                
                 return userBookings.length === 0 ? (
                   <div className="bookings-empty">
                     <Calendar size={48} className="bookings-empty-icon" />
                     <p>No bookings found</p>
                   </div>
                 ) : (
-                  userBookings.map(b => (
-                  <div key={b.id} className="booking-item">
-                    <div className="booking-item-header">
-                      <div className="booking-item-title">
-                        <Building2 size={18} className="booking-item-icon" />
-                        <h3>{b.resource?.name}</h3>
-                      </div>
-                      <span className={`booking-status-badge ${getStatusBadge(b.status)}`}>
-                        {b.status}
-                      </span>
-                    </div>
-                    <div className="booking-item-details">
-                      <div className="booking-detail">
-                        <Clock size={16} className="booking-detail-icon" />
-                        <span>{formatDate(b.startTime)} - {formatDate(b.endTime)}</span>
-                      </div>
-                      <div className="booking-detail">
-                        <Users size={16} className="booking-detail-icon" />
-                        <span>{b.expectedAttendees} attendees</span>
-                      </div>
-                      <div className="booking-detail">
-                        <MapPin size={16} className="booking-detail-icon" />
-                        <span>{b.purpose}</span>
-                      </div>
-                    </div>
-                    <div className="booking-item-actions">
-                      {user.role === 'ADMIN' && b.status === 'PENDING' && (
-                        <>
-                          <button className="booking-action-btn approve" onClick={() => decide(b.id, true)}>
-                            <Check size={16} />
-                            Approve
-                          </button>
-                          <button className="booking-action-btn reject" onClick={() => decide(b.id, false)}>
-                            <X size={16} />
-                            Reject
-                          </button>
-                        </>
-                      )}
-                      {(user.role === 'ADMIN' || user.email === b.requestedBy?.email) && b.status !== 'CANCELLED' && (
-                        <button className="booking-action-btn cancel" onClick={() => cancelBooking(b.id)}>
-                          <Trash2 size={16} />
-                          Cancel
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                ))
-              );
+                  <>
+                    {renderBookingSection('Approved', approvedBookings, '#10b981')}
+                    {renderBookingSection('Pending', pendingBookings, '#f59e0b')}
+                    {renderBookingSection('Cancelled', cancelledBookings, '#ef4444')}
+                  </>
+                );
               })()}
             </div>
           </div>
