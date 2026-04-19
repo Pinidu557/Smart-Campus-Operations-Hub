@@ -291,81 +291,196 @@ export default function AdminResourcesPage() {
         />
       </div>
       
-      <div className="grid" style={{ marginBottom: "2rem" }}>
-        {filtered.map((r) => (
-          <div className="card" key={r.id} style={{
-            background: "white",
-            borderRadius: "16px",
-            padding: "1.5rem",
-            boxShadow: "0 4px 24px rgba(15, 23, 42, 0.08)",
-            transition: "transform 0.2s, box-shadow 0.2s",
-            border: "1px solid #e5e7eb"
+      <div style={{ marginBottom: "2rem" }}>
+        <div style={{
+          background: "white",
+          borderRadius: "12px",
+          boxShadow: "0 4px 24px rgba(15, 23, 42, 0.08)",
+          border: "1px solid #e5e7eb",
+          overflow: "hidden"
+        }}>
+          <table style={{
+            width: "100%",
+            borderCollapse: "collapse",
+            fontSize: "0.9rem"
           }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "start", marginBottom: "1rem" }}>
-              <h3 style={{ margin: 0, color: "#1f2937", fontSize: "1.25rem", fontWeight: "600" }}>{r.name}</h3>
-              <span style={{
-                padding: "0.25rem 0.75rem",
-                borderRadius: "20px",
-                fontSize: "0.75rem",
-                fontWeight: "600",
-                background: r.status === "ACTIVE" ? "#d1fae5" : "#fee2e2",
-                color: r.status === "ACTIVE" ? "#065f46" : "#991b1b"
+            <thead>
+              <tr style={{
+                background: "linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%)",
+                borderBottom: "2px solid #e5e7eb"
               }}>
-                {r.status}
-              </span>
-            </div>
-            
-            <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem", marginBottom: "1rem" }}>
-              <p style={{ margin: 0, color: "#6b7280", fontSize: "0.9rem" }}>
-                <span style={{ fontWeight: "600", color: "#374151" }}>Type:</span> {r.type}
-              </p>
-              <p style={{ margin: 0, color: "#6b7280", fontSize: "0.9rem" }}>
-                <span style={{ fontWeight: "600", color: "#374151" }}>Capacity:</span> {r.capacity} people
-              </p>
-              <p style={{ margin: 0, color: "#6b7280", fontSize: "0.9rem" }}>
-                <span style={{ fontWeight: "600", color: "#374151" }}>Location:</span> {r.location}
-              </p>
-              <p style={{ margin: 0, color: "#6b7280", fontSize: "0.9rem" }}>
-                <span style={{ fontWeight: "600", color: "#374151" }}>Available:</span> {formatAvailability(r.availabilityWindow)}
-              </p>
-            </div>
-            
-            <div className="row gap" style={{ marginTop: "auto" }}>
-              <button 
-                onClick={() => editResource(r)}
-                style={{
-                  background: "#3b82f6",
-                  color: "white",
-                  border: "none",
-                  padding: "0.5rem 1rem",
-                  borderRadius: "8px",
-                  fontSize: "0.875rem",
-                  fontWeight: "500",
-                  cursor: "pointer",
-                  transition: "background 0.2s"
+                <th style={{
+                  padding: "1rem",
+                  textAlign: "left",
+                  fontWeight: "600",
+                  color: "#374151",
+                  fontSize: "0.85rem",
+                  textTransform: "uppercase",
+                  letterSpacing: "0.5px"
+                }}>Resource Name</th>
+                <th style={{
+                  padding: "1rem",
+                  textAlign: "left",
+                  fontWeight: "600",
+                  color: "#374151",
+                  fontSize: "0.85rem",
+                  textTransform: "uppercase",
+                  letterSpacing: "0.5px"
+                }}>Type</th>
+                <th style={{
+                  padding: "1rem",
+                  textAlign: "left",
+                  fontWeight: "600",
+                  color: "#374151",
+                  fontSize: "0.85rem",
+                  textTransform: "uppercase",
+                  letterSpacing: "0.5px"
+                }}>Capacity</th>
+                <th style={{
+                  padding: "1rem",
+                  textAlign: "left",
+                  fontWeight: "600",
+                  color: "#374151",
+                  fontSize: "0.85rem",
+                  textTransform: "uppercase",
+                  letterSpacing: "0.5px"
+                }}>Location</th>
+                <th style={{
+                  padding: "1rem",
+                  textAlign: "left",
+                  fontWeight: "600",
+                  color: "#374151",
+                  fontSize: "0.85rem",
+                  textTransform: "uppercase",
+                  letterSpacing: "0.5px"
+                }}>Availability</th>
+                <th style={{
+                  padding: "1rem",
+                  textAlign: "left",
+                  fontWeight: "600",
+                  color: "#374151",
+                  fontSize: "0.85rem",
+                  textTransform: "uppercase",
+                  letterSpacing: "0.5px"
+                }}>Status</th>
+                <th style={{
+                  padding: "1rem",
+                  textAlign: "center",
+                  fontWeight: "600",
+                  color: "#374151",
+                  fontSize: "0.85rem",
+                  textTransform: "uppercase",
+                  letterSpacing: "0.5px"
+                }}>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map((r, index) => (
+                <tr key={r.id} style={{
+                  borderBottom: "1px solid #f1f5f9",
+                  transition: "background 0.2s ease"
                 }}
-              >
-                Edit
-              </button>
-              <button 
-                onClick={() => deleteResource(r.id)}
-                style={{
-                  backgroundColor: "#dc3545",
-                  color: "white",
-                  border: "none",
-                  padding: "0.5rem 1rem",
-                  borderRadius: "8px",
-                  fontSize: "0.875rem",
-                  fontWeight: "500",
-                  cursor: "pointer",
-                  transition: "background 0.2s"
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.background = "#f8fafc";
                 }}
-              >
-                Delete
-              </button>
-            </div>
-          </div>
-        ))}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = index % 2 === 0 ? "white" : "#f9fafb";
+                }}>
+                  <td style={{
+                    padding: "1rem",
+                    color: "#1f2937",
+                    fontWeight: "500"
+                  }}>{r.name}</td>
+                  <td style={{
+                    padding: "1rem",
+                    color: "#6b7280"
+                  }}>{r.type}</td>
+                  <td style={{
+                    padding: "1rem",
+                    color: "#6b7280"
+                  }}>{r.capacity} people</td>
+                  <td style={{
+                    padding: "1rem",
+                    color: "#6b7280"
+                  }}>{r.location}</td>
+                  <td style={{
+                    padding: "1rem",
+                    color: "#6b7280",
+                    fontSize: "0.85rem"
+                  }}>{formatAvailability(r.availabilityWindow)}</td>
+                  <td style={{
+                    padding: "1rem"
+                  }}>
+                    <span style={{
+                      padding: "0.25rem 0.75rem",
+                      borderRadius: "12px",
+                      fontSize: "0.75rem",
+                      fontWeight: "600",
+                      textTransform: "uppercase",
+                      letterSpacing: "0.5px",
+                      background: r.status === "ACTIVE" 
+                        ? "linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%)" 
+                        : "linear-gradient(135deg, #fee2e2 0%, #fecaca 100%)",
+                      color: r.status === "ACTIVE" ? "#065f46" : "#991b1b"
+                    }}>
+                      {r.status === "OUT_OF_SERVICE" ? "OUT OF SERVICE" : r.status}
+                    </span>
+                  </td>
+                  <td style={{
+                    padding: "1rem"
+                  }}>
+                    <div style={{ display: "flex", gap: "0.5rem", justifyContent: "center" }}>
+                      <button 
+                        onClick={() => editResource(r)}
+                        style={{
+                          background: "#3b82f6",
+                          color: "white",
+                          border: "none",
+                          padding: "0.5rem 1rem",
+                          borderRadius: "6px",
+                          fontSize: "0.8rem",
+                          fontWeight: "500",
+                          cursor: "pointer",
+                          transition: "all 0.2s ease"
+                        }}
+                        onMouseEnter={(e) => {
+                          e.target.style.background = "#2563eb";
+                        }}
+                        onMouseLeave={(e) => {
+                          e.target.style.background = "#3b82f6";
+                        }}
+                      >
+                        Edit
+                      </button>
+                      <button 
+                        onClick={() => deleteResource(r.id)}
+                        style={{
+                          backgroundColor: "#dc3545",
+                          color: "white",
+                          border: "none",
+                          padding: "0.5rem 1rem",
+                          borderRadius: "6px",
+                          fontSize: "0.8rem",
+                          fontWeight: "500",
+                          cursor: "pointer",
+                          transition: "all 0.2s ease"
+                        }}
+                        onMouseEnter={(e) => {
+                          e.target.style.backgroundColor = "#c82333";
+                        }}
+                        onMouseLeave={(e) => {
+                          e.target.style.backgroundColor = "#dc3545";
+                        }}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
       
       {showForm && (
