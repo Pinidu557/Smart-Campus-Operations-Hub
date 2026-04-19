@@ -26,7 +26,16 @@ public class BookingService {
     }
 
     public List<Booking> getBookings(AppUser currentUser) {
-        if (currentUser.getRole() == Role.ADMIN) return bookingRepository.findAll();
+        // Enhanced security validation
+        if (currentUser == null) {
+            throw new RuntimeException("User not authenticated - null user detected");
+        }
+        
+        if (currentUser.getRole() == Role.ADMIN) {
+            return bookingRepository.findAll();
+        }
+        
+        // For regular users, only return their own bookings
         return bookingRepository.findByRequestedBy(currentUser);
     }
 

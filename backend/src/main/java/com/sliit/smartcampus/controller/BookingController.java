@@ -1,6 +1,7 @@
 package com.sliit.smartcampus.controller;
 
 import com.sliit.smartcampus.domain.AppUser;
+import com.sliit.smartcampus.domain.Role;
 import com.sliit.smartcampus.dto.BookingDecisionRequest;
 import com.sliit.smartcampus.dto.BookingRequest;
 import com.sliit.smartcampus.repository.AppUserRepository;
