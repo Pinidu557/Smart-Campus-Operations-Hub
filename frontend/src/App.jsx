@@ -4,6 +4,7 @@ import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import DashboardPage from './pages/DashboardPage';
 import ResourcesPage from './pages/ResourcesPage';
+import AdminResourcesPage from './pages/AdminResourcesPage';
 import BookingsPage from './pages/BookingsPage';
 import TicketsPage from './pages/TicketsPage';
 import NotificationsPage from './pages/NotificationsPage';
@@ -85,7 +86,11 @@ export default function App() {
           <p className="muted">{user.role}</p>
           <nav>
             <NavLink to="/" className={({ isActive }) => isActive ? "active" : ""}>Dashboard</NavLink>
-            <NavLink to="/resources" className={({ isActive }) => isActive ? "active" : ""}>Resources</NavLink>
+            {user.role === 'ADMIN' ? (
+              <NavLink to="/admin-resources" className={({ isActive }) => isActive ? "active" : ""}>Manage Resources</NavLink>
+            ) : (
+              <NavLink to="/resources" className={({ isActive }) => isActive ? "active" : ""}>Resources</NavLink>
+            )}
             <NavLink to="/bookings" className={({ isActive }) => isActive ? "active" : ""}>Bookings</NavLink>
             <NavLink to="/tickets" className={({ isActive }) => isActive ? "active" : ""}>Tickets</NavLink>
             <NavLink to="/notifications" className={({ isActive }) => isActive ? "active" : ""}>Notifications</NavLink>
@@ -109,6 +114,11 @@ export default function App() {
               <Route path="/resources" element={
                 <ProtectedRoute>
                   <ResourcesPage />
+                </ProtectedRoute>
+              } />
+              <Route path="/admin-resources" element={
+                <ProtectedRoute requiredRoles={['ADMIN']}>
+                  <AdminResourcesPage />
                 </ProtectedRoute>
               } />
               <Route path="/bookings" element={
