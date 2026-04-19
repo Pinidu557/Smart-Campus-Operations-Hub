@@ -7,6 +7,8 @@ export default function AdminResourcesPage() {
   const [resources, setResources] = useState([]);
   const [filter, setFilter] = useState("");
   const [error, setError] = useState("");
+  const [editingResource, setEditingResource] = useState(null);
+  const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({
     name: "",
     type: "",
@@ -38,23 +40,58 @@ export default function AdminResourcesPage() {
         availabilityWindow,
         capacity: Number(form.capacity),
       };
-      await api(
-        "/resources",
-        { method: "POST", body: JSON.stringify(payload) }
-      );
-      setForm({
-        name: "",
-        type: "",
-        capacity: 1,
-        location: "",
-        startTime: "",
-        endTime: "",
-        status: "ACTIVE",
-      });
+      
+      if (editingResource) {
+        await api(
+          `/resources/${editingResource.id}`,
+          { method: "PUT", body: JSON.stringify(payload) }
+        );
+        setEditingResource(null);
+      } else {
+        await api(
+          "/resources",
+          { method: "POST", body: JSON.stringify(payload) }
+        );
+      }
+      
+      resetForm();
+      setShowForm(false);
       await load();
     } catch (err) {
-      setError(err.message || "Failed to add resource");
+      setError(err.message || "Failed to save resource");
     }
+  };
+  
+  const resetForm = () => {
+    setForm({
+      name: "",
+      type: "",
+      capacity: 1,
+      location: "",
+      startTime: "",
+      endTime: "",
+      status: "ACTIVE",
+    });
+    setEditingResource(null);
+  };
+  
+  const editResource = (resource) => {
+    setEditingResource(resource);
+    setForm({
+      name: resource.name,
+      type: resource.type,
+      capacity: resource.capacity,
+      location: resource.location,
+      startTime: resource.availabilityWindow?.split(' - ')[0] || "",
+      endTime: resource.availabilityWindow?.split(' - ')[1] || "",
+      status: resource.status,
+    });
+    setShowForm(true);
+  };
+  
+  const cancelEdit = () => {
+    resetForm();
+    setShowForm(false);
   };
 
   const deleteResource = async (id) => {
@@ -78,99 +115,115 @@ export default function AdminResourcesPage() {
 
   return (
     <div>
-      <h1>Resource Management</h1>
-      <form className="card" onSubmit={submit}>
-        <h3>Add Resource</h3>
-        <div className="grid two">
-          <input
-            placeholder="Name"
-            value={form.name}
-            onChange={(e) => setForm({ ...form, name: e.target.value })}
-            required
-          />
-          <input
-            placeholder="Type"
-            value={form.type}
-            onChange={(e) => setForm({ ...form, type: e.target.value })}
-            required
-          />
-          <input
-            type="number"
-            min="1"
-            placeholder="Capacity"
-            value={form.capacity}
-            onChange={(e) => setForm({ ...form, capacity: e.target.value })}
-            required
-          />
-          <input
-            placeholder="Location"
-            value={form.location}
-            onChange={(e) => setForm({ ...form, location: e.target.value })}
-            required
-          />
-          <input
-            type="datetime-local"
-            placeholder="Start Time"
-            value={form.startTime}
-            min={new Date().toISOString().slice(0, 16)}
-            onChange={(e) =>
-              setForm({ ...form, startTime: e.target.value })
-            }
-            required
-          />
-          <input
-            type="datetime-local"
-            placeholder="End Time"
-            value={form.endTime}
-            min={form.startTime || new Date().toISOString().slice(0, 16)}
-            onChange={(e) =>
-              setForm({ ...form, endTime: e.target.value })
-            }
-            required
-          />
-          <select
-            value={form.status}
-            onChange={(e) => setForm({ ...form, status: e.target.value })}
-            required
-          >
-            <option value="ACTIVE">ACTIVE</option>
-            <option value="OUT_OF_SERVICE">OUT_OF_SERVICE</option>
-          </select>
-        </div>
-        <div className="row gap" style={{ marginTop: "0.75rem" }}>
-          <button type="submit">Add Resource</button>
-          {error ? <span className="error">{error}</span> : null}
-        </div>
-      </form>
-      <div style={{ height: "1rem" }} />
-      <input
-        placeholder="Filter by name, type, location..."
-        value={filter}
-        onChange={(e) => setFilter(e.target.value)}
-      />
-      <div className="grid">
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "2rem" }}>
+        <h1 style={{ margin: 0, color: "#1f2937", fontSize: "2rem", fontWeight: "700" }}>Resource Management</h1>
+        <button
+          onClick={() => setShowForm(true)}
+          style={{
+            background: "#059669",
+            color: "white",
+            border: "none",
+            padding: "0.75rem 1.5rem",
+            borderRadius: "12px",
+            fontSize: "1rem",
+            fontWeight: "600",
+            cursor: "pointer",
+            display: "flex",
+            alignItems: "center",
+            gap: "0.5rem",
+            transition: "background 0.2s"
+          }}
+        >
+          + Add New Resource
+        </button>
+      </div>
+      
+      <div style={{ marginBottom: "1.5rem" }}>
+        <input
+          placeholder="Filter by name, type, location..."
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+          style={{
+            width: "100%",
+            padding: "0.875rem 1rem",
+            border: "1px solid #e5e7eb",
+            borderRadius: "12px",
+            fontSize: "1rem",
+            background: "#f9fafb",
+            transition: "border-color 0.2s, box-shadow 0.2s"
+          }}
+        />
+      </div>
+      
+      <div className="grid" style={{ marginBottom: "2rem" }}>
         {filtered.map((r) => (
-          <div className="card" key={r.id}>
-            <h3>{r.name}</h3>
-            <p>
-              <strong>Type:</strong> {r.type}
-            </p>
-            <p>
-              <strong>Capacity:</strong> {r.capacity}
-            </p>
-            <p>
-              <strong>Location:</strong> {r.location}
-            </p>
-            <p>
-              <strong>Status:</strong> {r.status}
-            </p>
-            <p>
-              <strong>Available:</strong> {r.availabilityWindow}
-            </p>
-            <div className="row gap" style={{ marginTop: "0.75rem" }}>
+          <div className="card" key={r.id} style={{
+            background: "white",
+            borderRadius: "16px",
+            padding: "1.5rem",
+            boxShadow: "0 4px 24px rgba(15, 23, 42, 0.08)",
+            transition: "transform 0.2s, box-shadow 0.2s",
+            border: "1px solid #e5e7eb"
+          }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "start", marginBottom: "1rem" }}>
+              <h3 style={{ margin: 0, color: "#1f2937", fontSize: "1.25rem", fontWeight: "600" }}>{r.name}</h3>
+              <span style={{
+                padding: "0.25rem 0.75rem",
+                borderRadius: "20px",
+                fontSize: "0.75rem",
+                fontWeight: "600",
+                background: r.status === "ACTIVE" ? "#d1fae5" : "#fee2e2",
+                color: r.status === "ACTIVE" ? "#065f46" : "#991b1b"
+              }}>
+                {r.status}
+              </span>
+            </div>
+            
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem", marginBottom: "1rem" }}>
+              <p style={{ margin: 0, color: "#6b7280", fontSize: "0.9rem" }}>
+                <span style={{ fontWeight: "600", color: "#374151" }}>Type:</span> {r.type}
+              </p>
+              <p style={{ margin: 0, color: "#6b7280", fontSize: "0.9rem" }}>
+                <span style={{ fontWeight: "600", color: "#374151" }}>Capacity:</span> {r.capacity} people
+              </p>
+              <p style={{ margin: 0, color: "#6b7280", fontSize: "0.9rem" }}>
+                <span style={{ fontWeight: "600", color: "#374151" }}>Location:</span> {r.location}
+              </p>
+              <p style={{ margin: 0, color: "#6b7280", fontSize: "0.9rem" }}>
+                <span style={{ fontWeight: "600", color: "#374151" }}>Available:</span> {r.availabilityWindow}
+              </p>
+            </div>
+            
+            <div className="row gap" style={{ marginTop: "auto" }}>
+              <button 
+                onClick={() => editResource(r)}
+                style={{
+                  background: "#3b82f6",
+                  color: "white",
+                  border: "none",
+                  padding: "0.5rem 1rem",
+                  borderRadius: "8px",
+                  fontSize: "0.875rem",
+                  fontWeight: "500",
+                  cursor: "pointer",
+                  transition: "background 0.2s"
+                }}
+              >
+                Edit
+              </button>
               <button 
                 onClick={() => deleteResource(r.id)}
-                style={{ backgroundColor: "#dc3545" }}
+                style={{
+                  backgroundColor: "#dc3545",
+                  color: "white",
+                  border: "none",
+                  padding: "0.5rem 1rem",
+                  borderRadius: "8px",
+                  fontSize: "0.875rem",
+                  fontWeight: "500",
+                  cursor: "pointer",
+                  transition: "background 0.2s"
+                }}
               >
                 Delete
               </button>
@@ -178,6 +231,244 @@ export default function AdminResourcesPage() {
           </div>
         ))}
       </div>
+      
+      {showForm && (
+        <div style={{
+          position: "fixed",
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: "rgba(0, 0, 0, 0.5)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          zIndex: 1000
+        }} onClick={cancelEdit}>
+          <div style={{
+            background: "white",
+            borderRadius: "20px",
+            padding: "2rem",
+            width: "90%",
+            maxWidth: "600px",
+            maxHeight: "90vh",
+            overflowY: "auto",
+            boxShadow: "0 25px 50px rgba(0, 0, 0, 0.15)"
+          }} onClick={(e) => e.stopPropagation()}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
+              <h2 style={{ margin: 0, color: "#1f2937", fontSize: "1.5rem", fontWeight: "600" }}>
+                {editingResource ? "Edit Resource" : "Add New Resource"}
+              </h2>
+              <button
+                onClick={cancelEdit}
+                style={{
+                  background: "none",
+                  border: "none",
+                  fontSize: "1.5rem",
+                  cursor: "pointer",
+                  color: "#6b7280",
+                  padding: "0.5rem"
+                }}
+              >
+                ×
+              </button>
+            </div>
+            
+            <form onSubmit={submit}>
+              <div className="grid two" style={{ gap: "1rem" }}>
+                <div>
+                  <label style={{ display: "block", marginBottom: "0.5rem", fontWeight: "600", color: "#374151", fontSize: "0.9rem" }}>Name</label>
+                  <input
+                    placeholder="Enter resource name"
+                    value={form.name}
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    required
+                    style={{
+                      width: "100%",
+                      padding: "0.75rem",
+                      border: "1px solid #e5e7eb",
+                      borderRadius: "10px",
+                      fontSize: "1rem",
+                      background: "#f9fafb",
+                      transition: "border-color 0.2s"
+                    }}
+                  />
+                </div>
+                
+                <div>
+                  <label style={{ display: "block", marginBottom: "0.5rem", fontWeight: "600", color: "#374151", fontSize: "0.9rem" }}>Type</label>
+                  <input
+                    placeholder="Enter resource type"
+                    value={form.type}
+                    onChange={(e) => setForm({ ...form, type: e.target.value })}
+                    required
+                    style={{
+                      width: "100%",
+                      padding: "0.75rem",
+                      border: "1px solid #e5e7eb",
+                      borderRadius: "10px",
+                      fontSize: "1rem",
+                      background: "#f9fafb",
+                      transition: "border-color 0.2s"
+                    }}
+                  />
+                </div>
+                
+                <div>
+                  <label style={{ display: "block", marginBottom: "0.5rem", fontWeight: "600", color: "#374151", fontSize: "0.9rem" }}>Capacity</label>
+                  <input
+                    type="number"
+                    min="1"
+                    placeholder="Enter capacity"
+                    value={form.capacity}
+                    onChange={(e) => setForm({ ...form, capacity: e.target.value })}
+                    required
+                    style={{
+                      width: "100%",
+                      padding: "0.75rem",
+                      border: "1px solid #e5e7eb",
+                      borderRadius: "10px",
+                      fontSize: "1rem",
+                      background: "#f9fafb",
+                      transition: "border-color 0.2s"
+                    }}
+                  />
+                </div>
+                
+                <div>
+                  <label style={{ display: "block", marginBottom: "0.5rem", fontWeight: "600", color: "#374151", fontSize: "0.9rem" }}>Location</label>
+                  <input
+                    placeholder="Enter location"
+                    value={form.location}
+                    onChange={(e) => setForm({ ...form, location: e.target.value })}
+                    required
+                    style={{
+                      width: "100%",
+                      padding: "0.75rem",
+                      border: "1px solid #e5e7eb",
+                      borderRadius: "10px",
+                      fontSize: "1rem",
+                      background: "#f9fafb",
+                      transition: "border-color 0.2s"
+                    }}
+                  />
+                </div>
+                
+                <div>
+                  <label style={{ display: "block", marginBottom: "0.5rem", fontWeight: "600", color: "#374151", fontSize: "0.9rem" }}>Start Time</label>
+                  <input
+                    type="datetime-local"
+                    value={form.startTime}
+                    min={new Date().toISOString().slice(0, 16)}
+                    onChange={(e) => setForm({ ...form, startTime: e.target.value })}
+                    required
+                    style={{
+                      width: "100%",
+                      padding: "0.75rem",
+                      border: "1px solid #e5e7eb",
+                      borderRadius: "10px",
+                      fontSize: "1rem",
+                      background: "#f9fafb",
+                      transition: "border-color 0.2s"
+                    }}
+                  />
+                </div>
+                
+                <div>
+                  <label style={{ display: "block", marginBottom: "0.5rem", fontWeight: "600", color: "#374151", fontSize: "0.9rem" }}>End Time</label>
+                  <input
+                    type="datetime-local"
+                    value={form.endTime}
+                    min={form.startTime || new Date().toISOString().slice(0, 16)}
+                    onChange={(e) => setForm({ ...form, endTime: e.target.value })}
+                    required
+                    style={{
+                      width: "100%",
+                      padding: "0.75rem",
+                      border: "1px solid #e5e7eb",
+                      borderRadius: "10px",
+                      fontSize: "1rem",
+                      background: "#f9fafb",
+                      transition: "border-color 0.2s"
+                    }}
+                  />
+                </div>
+                
+                <div style={{ gridColumn: "1 / -1" }}>
+                  <label style={{ display: "block", marginBottom: "0.5rem", fontWeight: "600", color: "#374151", fontSize: "0.9rem" }}>Status</label>
+                  <select
+                    value={form.status}
+                    onChange={(e) => setForm({ ...form, status: e.target.value })}
+                    required
+                    style={{
+                      width: "100%",
+                      padding: "0.75rem",
+                      border: "1px solid #e5e7eb",
+                      borderRadius: "10px",
+                      fontSize: "1rem",
+                      background: "#f9fafb",
+                      transition: "border-color 0.2s"
+                    }}
+                  >
+                    <option value="ACTIVE">ACTIVE</option>
+                    <option value="OUT_OF_SERVICE">OUT_OF_SERVICE</option>
+                  </select>
+                </div>
+              </div>
+              
+              <div className="row gap" style={{ marginTop: "1.5rem", justifyContent: "flex-end" }}>
+                <button
+                  type="button"
+                  onClick={cancelEdit}
+                  style={{
+                    background: "#6b7280",
+                    color: "white",
+                    border: "none",
+                    padding: "0.75rem 1.5rem",
+                    borderRadius: "10px",
+                    fontSize: "1rem",
+                    fontWeight: "600",
+                    cursor: "pointer",
+                    transition: "background 0.2s"
+                  }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  style={{
+                    background: "#059669",
+                    color: "white",
+                    border: "none",
+                    padding: "0.75rem 1.5rem",
+                    borderRadius: "10px",
+                    fontSize: "1rem",
+                    fontWeight: "600",
+                    cursor: "pointer",
+                    transition: "background 0.2s"
+                  }}
+                >
+                  {editingResource ? "Update Resource" : "Add Resource"}
+                </button>
+              </div>
+              
+              {error && (
+                <div style={{
+                  marginTop: "1rem",
+                  padding: "0.75rem",
+                  backgroundColor: "#fee2e2",
+                  color: "#991b1b",
+                  borderRadius: "8px",
+                  fontSize: "0.9rem",
+                  textAlign: "center"
+                }}>
+                  {error}
+                </div>
+              )}
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
