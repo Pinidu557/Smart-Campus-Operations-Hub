@@ -394,26 +394,28 @@ export default function AdminResourcesPage() {
                   />
                 </div>
                 
-                <div style={{ gridColumn: "1 / -1" }}>
-                  <label style={{ display: "block", marginBottom: "0.5rem", fontWeight: "600", color: "#374151", fontSize: "0.9rem" }}>Status</label>
-                  <select
-                    value={form.status}
-                    onChange={(e) => setForm({ ...form, status: e.target.value })}
-                    required
-                    style={{
-                      width: "100%",
-                      padding: "0.75rem",
-                      border: "1px solid #e5e7eb",
-                      borderRadius: "10px",
-                      fontSize: "1rem",
-                      background: "#f9fafb",
-                      transition: "border-color 0.2s"
-                    }}
-                  >
-                    <option value="ACTIVE">ACTIVE</option>
-                    <option value="OUT_OF_SERVICE">OUT_OF_SERVICE</option>
-                  </select>
-                </div>
+                {editingResource && (
+                  <div style={{ gridColumn: "1 / -1" }}>
+                    <label style={{ display: "block", marginBottom: "0.5rem", fontWeight: "600", color: "#374151", fontSize: "0.9rem" }}>Status</label>
+                    <select
+                      value={form.status}
+                      onChange={(e) => setForm({ ...form, status: e.target.value })}
+                      required
+                      style={{
+                        width: "100%",
+                        padding: "0.75rem",
+                        border: "1px solid #e5e7eb",
+                        borderRadius: "10px",
+                        fontSize: "1rem",
+                        background: "#f9fafb",
+                        transition: "border-color 0.2s"
+                      }}
+                    >
+                      <option value="ACTIVE">ACTIVE</option>
+                      <option value="OUT_OF_SERVICE">OUT_OF_SERVICE</option>
+                    </select>
+                  </div>
+                )}
               </div>
               
               <div className="row gap" style={{ marginTop: "1.5rem", justifyContent: "flex-end" }}>
