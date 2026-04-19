@@ -530,7 +530,7 @@ export default function AdminResourcesPage() {
                 <div>
                   <label style={{ display: "block", marginBottom: "0.5rem", fontWeight: "600", color: "#374151", fontSize: "0.9rem" }}>Name</label>
                   <input
-                    placeholder="e.g., Lecture Hall F1304"
+                    placeholder="Enter resource name (e.g., Main Auditorium, Lab 101)"
                     value={form.name}
                     onChange={(e) => {
                       const value = e.target.value;
@@ -563,7 +563,7 @@ export default function AdminResourcesPage() {
                 <div>
                   <label style={{ display: "block", marginBottom: "0.5rem", fontWeight: "600", color: "#374151", fontSize: "0.9rem" }}>Type</label>
                   <input
-                    placeholder="e.g., Classroom Lab204"
+                    placeholder="Specify resource type (e.g., Lecture Hall, Computer Lab, Meeting Room)"
                     value={form.type}
                     onChange={(e) => {
                       const value = e.target.value;
@@ -598,7 +598,7 @@ export default function AdminResourcesPage() {
                   <input
                     type="number"
                     min="1"
-                    placeholder="Enter capacity"
+                    placeholder="Maximum number of people (e.g., 50)"
                     value={form.capacity}
                     onChange={(e) => setForm({ ...form, capacity: e.target.value })}
                     required
@@ -617,7 +617,7 @@ export default function AdminResourcesPage() {
                 <div>
                   <label style={{ display: "block", marginBottom: "0.5rem", fontWeight: "600", color: "#374151", fontSize: "0.9rem" }}>Location</label>
                   <input
-                    placeholder="Enter location"
+                    placeholder="Building and room details (e.g., Engineering Block - Room 203)"
                     value={form.location}
                     onChange={(e) => setForm({ ...form, location: e.target.value })}
                     required
@@ -639,6 +639,7 @@ export default function AdminResourcesPage() {
                     type="datetime-local"
                     value={form.startTime}
                     min={new Date(new Date().getTime() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16)}
+                    placeholder="Select start date and time"
                     onChange={(e) => {
                       const value = e.target.value;
                       setForm({ ...form, startTime: value });
@@ -673,6 +674,7 @@ export default function AdminResourcesPage() {
                     type="datetime-local"
                     value={form.endTime}
                     min={form.startTime || new Date(new Date().getTime() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16)}
+                    placeholder="Select end date and time"
                     onChange={(e) => {
                       const value = e.target.value;
                       setForm({ ...form, endTime: value });
