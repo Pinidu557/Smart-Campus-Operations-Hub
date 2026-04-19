@@ -35,12 +35,18 @@ export default function TicketsPage() {
   const [showForm, setShowForm] = useState(false);
   const [errors, setErrors] = useState({});
   const [showGeneralError, setShowGeneralError] = useState(false);
+  const [selectedActions, setSelectedActions] = useState({});
+  const [technicians, setTechnicians] = useState([]);
+  const [selectedTechnicians, setSelectedTechnicians] = useState({});
+  const [resolutionNotes, setResolutionNotes] = useState({});
 
   useEffect(() => { load(); }, []);
   const load = async () => {
     setResources(await api('/resources'));
     const ticketsData = await api('/tickets');
     setTickets(ticketsData);
+    const techniciansData = await api('/users?role=TECHNICIAN');
+    setTechnicians(techniciansData);
     for (const ticket of ticketsData) {
       const ticketComments = await api(`/tickets/${ticket.id}/comments`);
       setComments(prev => ({ ...prev, [ticket.id]: ticketComments }));
@@ -177,27 +183,43 @@ export default function TicketsPage() {
     load();
   };
   const assignSelf = async (id) => { await api(`/tickets/${id}/assign`, { method: 'PATCH', body: JSON.stringify({ technicianUserId: user.id }) }); load(); };
+  const assignTechnician = async (id, technicianId, notes) => {
+    await api(`/tickets/${id}/assign`, { method: 'PATCH', body: JSON.stringify({ technicianUserId: technicianId }) });
+    await api(`/tickets/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status: 'IN_PROGRESS', resolutionNotes: notes }) });
+    load();
+  };
 
   const addComment = async (ticketId) => {
     if (!newComments[ticketId]?.trim()) return;
-    await api(`/tickets/${ticketId}/comments`, { method: 'POST', body: JSON.stringify({ content: newComments[ticketId] }) });
+    const commentContent = newComments[ticketId];
     setNewComments(prev => ({ ...prev, [ticketId]: '' }));
-    
-    // Then call the API to persist it (don't reload, keep optimistic update)
+
+    // Optimistic update - add comment immediately to UI
+    const optimisticComment = {
+      id: Date.now(), // Temporary ID
+      content: commentContent,
+      author: user,
+      createdAt: new Date().toISOString()
+    };
+    setComments(prev => ({
+      ...prev,
+      [ticketId]: [...(prev[ticketId] || []), optimisticComment]
+    }));
+
+    // Then call the API to persist it
     try {
-      const savedComment = await api(`/tickets/${ticketId}/comments`, { method: 'POST', body: JSON.stringify({ content: commentContent }) }, user.email);
-      console.log('Saved comment from server:', savedComment);
-      // Update the optimistic comment with the real server data
+      const savedComment = await api(`/tickets/${ticketId}/comments`, { method: 'POST', body: JSON.stringify({ content: commentContent }) });
+      // Replace optimistic comment with real server data
       setComments(prev => ({
         ...prev,
-        [ticketId]: (prev[ticketId] || []).map(c => c.id === newComment.id ? savedComment : c)
+        [ticketId]: (prev[ticketId] || []).map(c => c.id === optimisticComment.id ? savedComment : c)
       }));
     } catch (error) {
       // If the API call fails, remove the optimistic comment
       console.error('Failed to add comment:', error);
       setComments(prev => ({
         ...prev,
-        [ticketId]: (prev[ticketId] || []).filter(c => c.id !== newComment.id)
+        [ticketId]: (prev[ticketId] || []).filter(c => c.id !== optimisticComment.id)
       }));
     }
   };
@@ -223,21 +245,23 @@ export default function TicketsPage() {
           <div className="tickets-header-left">
             <h1 className="tickets-title">
               {/* <AlertCircle size={32} className="tickets-title-icon" /> */}
-              Incident Tickets
+              {user.role === 'ADMIN' ? 'Manage Incident Tickets' : 'Incident Tickets'}
             </h1>
-            <p className="tickets-subtitle">Create and manage maintenance tickets</p>
+            <p className="tickets-subtitle">{user.role === 'ADMIN' ? 'View and manage all submitted tickets' : 'Create and manage maintenance tickets'}</p>
           </div>
-          <button 
-            className="tickets-create-btn"
-            onClick={() => setShowForm(true)}
-          >
-            {/* <FileText size={18} style={{ marginRight: '8px' }} /> */}
-            Contact Student Support
-          </button>
+          {user.role !== 'ADMIN' && (
+            <button
+              className="tickets-create-btn"
+              onClick={() => setShowForm(true)}
+            >
+              {/* <FileText size={18} style={{ marginRight: '8px' }} /> */}
+              Contact Student Support
+            </button>
+          )}
         </div>
       </div>
 
-      {showForm && (
+      {showForm && user.role !== 'ADMIN' && (
         <div className="tickets-form-section">
           <form className="tickets-form-card" onSubmit={createTicket} noValidate>
             <div className="tickets-form-header">
@@ -596,7 +620,7 @@ export default function TicketsPage() {
           <div className="tickets-list-card">
             <h3 className="tickets-list-title">
               <FileText size={20} className="tickets-list-icon" />
-              My Tickets
+              {user.role === 'ADMIN' ? 'All Tickets' : 'My Tickets'}
             </h3>
             
             {tickets.length === 0 ? (
@@ -647,8 +671,28 @@ export default function TicketsPage() {
                     {expandedTickets[t.id] && (
                       <div className="ticket-details">
                         <p className="ticket-description">{t.description}</p>
-                        
+
                         <div className="ticket-meta">
+                          {user.role === 'ADMIN' && (
+                            <>
+                              <div className="ticket-meta-item">
+                                <User size={16} className="ticket-meta-icon" />
+                                <span>Student: {t.createdBy?.fullName || 'Unknown'}</span>
+                              </div>
+                              <div className="ticket-meta-item">
+                                <User size={16} className="ticket-meta-icon" />
+                                <span>Email: {t.preferredContact || 'Not provided'}</span>
+                              </div>
+                              <div className="ticket-meta-item">
+                                <FileText size={16} className="ticket-meta-icon" />
+                                <span>Resource: {t.resource?.name || 'Not specified'}</span>
+                              </div>
+                              <div className="ticket-meta-item">
+                                <FileText size={16} className="ticket-meta-icon" />
+                                <span>Category: {t.category || 'Not specified'}</span>
+                              </div>
+                            </>
+                          )}
                           <div className="ticket-meta-item">
                             <User size={16} className="ticket-meta-icon" />
                             <span>Assigned: {t.assignedTo?.fullName || 'Not assigned'}</span>
@@ -679,7 +723,116 @@ export default function TicketsPage() {
                               Assign to me
                             </button>
                           )}
-                          {(user.role === 'TECHNICIAN' || user.role === 'ADMIN') && (
+                          {user.role === 'ADMIN' && (
+                            <div className="ticket-action-dropdown">
+                              <select
+                                className="ticket-action-select"
+                                value={selectedActions[t.id] || ''}
+                                onChange={(e) => {
+                                  const action = e.target.value;
+                                  setSelectedActions(prev => ({ ...prev, [t.id]: action }));
+                                }}
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                <option value="">Select Action</option>
+                                <option value="IN_PROGRESS">In Progress</option>
+                                <option value="RESOLVED">Resolve</option>
+                                <option value="CLOSED">Close</option>
+                                <option value="REJECTED">Reject</option>
+                              </select>
+                              {selectedActions[t.id] === 'IN_PROGRESS' && (
+                                <>
+                                  <select
+                                    className="ticket-action-select"
+                                    value={selectedTechnicians[t.id] || ''}
+                                    onChange={(e) => {
+                                      setSelectedTechnicians(prev => ({ ...prev, [t.id]: e.target.value }));
+                                    }}
+                                    onClick={(e) => e.stopPropagation()}
+                                  >
+                                    <option value="">Select Technician</option>
+                                    {technicians.map(tech => (
+                                      <option key={tech.id} value={tech.id}>{tech.fullName}</option>
+                                    ))}
+                                  </select>
+                                  <input
+                                    className="ticket-rejection-input"
+                                    placeholder="Resolution notes (optional)"
+                                    value={resolutionNotes[t.id] || ''}
+                                    onChange={(e) => setResolutionNotes(prev => ({ ...prev, [t.id]: e.target.value }))}
+                                    onClick={(e) => e.stopPropagation()}
+                                  />
+                                  <button
+                                    className="ticket-action-btn submit-reject"
+                                    onClick={() => {
+                                      if (selectedTechnicians[t.id]) {
+                                        assignTechnician(t.id, selectedTechnicians[t.id], resolutionNotes[t.id]);
+                                        setSelectedActions(prev => ({ ...prev, [t.id]: '' }));
+                                        setSelectedTechnicians(prev => ({ ...prev, [t.id]: '' }));
+                                        setResolutionNotes(prev => ({ ...prev, [t.id]: '' }));
+                                      } else {
+                                        alert('Please select a technician');
+                                      }
+                                    }}
+                                  >
+                                    {/* <X size={16} /> */}
+                                    Submit
+                                  </button>
+                                </>
+                              )}
+                              {selectedActions[t.id] === 'RESOLVED' && (
+                                <button
+                                  className="ticket-action-btn submit-reject"
+                                  onClick={() => {
+                                    updateStatus(t.id, 'RESOLVED');
+                                    setSelectedActions(prev => ({ ...prev, [t.id]: '' }));
+                                  }}
+                                >
+                                  {/* <X size={16} /> */}
+                                    Submit
+                                </button>
+                              )}
+                              {selectedActions[t.id] === 'CLOSED' && (
+                                <button
+                                  className="ticket-action-btn submit-reject"
+                                  onClick={() => {
+                                    updateStatus(t.id, 'CLOSED');
+                                    setSelectedActions(prev => ({ ...prev, [t.id]: '' }));
+                                  }}
+                                >
+                                  {/* <X size={16} /> */}
+                                    Submit
+                                </button>
+                              )}
+                              {selectedActions[t.id] === 'REJECTED' && (
+                                <>
+                                  <input
+                                    className="ticket-rejection-input"
+                                    placeholder="Rejection reason (required)"
+                                    value={rejectionReason}
+                                    onChange={(e) => setRejectionReason(e.target.value)}
+                                    onClick={(e) => e.stopPropagation()}
+                                  />
+                                  <button
+                                    className="ticket-action-btn submit-reject"
+                                    onClick={() => {
+                                      if (rejectionReason.trim()) {
+                                        updateStatus(t.id, 'REJECTED');
+                                        setSelectedActions(prev => ({ ...prev, [t.id]: '' }));
+                                        setRejectionReason('');
+                                      } else {
+                                        alert('Please enter a rejection reason');
+                                      }
+                                    }}
+                                  >
+                                    {/* <X size={16} /> */}
+                                    Submit
+                                  </button>
+                                </>
+                              )}
+                            </div>
+                          )}
+                          {user.role === 'TECHNICIAN' && t.assignedTo && (
                             <>
                               <button className="ticket-action-btn progress" onClick={() => updateStatus(t.id, 'IN_PROGRESS')}>
                                 In Progress
@@ -691,21 +844,6 @@ export default function TicketsPage() {
                               <button className="ticket-action-btn close" onClick={() => updateStatus(t.id, 'CLOSED')}>
                                 Close
                               </button>
-                              {user.role === 'ADMIN' && (
-                                <>
-                                  <button className="ticket-action-btn reject" onClick={() => updateStatus(t.id, 'REJECTED')}>
-                                    <X size={16} />
-                                    Reject
-                                  </button>
-                                  <input 
-                                    className="ticket-rejection-input" 
-                                    placeholder="Rejection reason" 
-                                    value={rejectionReason} 
-                                    onChange={(e) => setRejectionReason(e.target.value)}
-                                    onClick={(e) => e.stopPropagation()}
-                                  />
-                                </>
-                              )}
                             </>
                           )}
                         </div>
@@ -735,7 +873,7 @@ export default function TicketsPage() {
                               <div key={c.id} className="ticket-comment">
                                 <div className="ticket-comment-header">
                                   <User size={16} className="ticket-comment-icon" />
-                                  <span className="ticket-comment-author">{c.author?.fullName}</span>
+                                  <span className="ticket-comment-author">{c.author?.role === 'ADMIN' ? 'Admin' : c.author?.fullName}</span>
                                 </div>
                                 <p className="ticket-comment-content">{c.content}</p>
                                 {(c.author?.id === user.id || user.role === 'ADMIN') && (

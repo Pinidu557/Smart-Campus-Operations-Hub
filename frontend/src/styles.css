@@ -2731,23 +2731,59 @@ textarea {
   color: white;
 }
 
+.ticket-action-btn.submit-reject {
+  background: #10b981;
+  color: white;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.85rem;
+  width: fit-content;
+}
+
 .ticket-action-btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  /* transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15); */
+  background-color: #016b4d;
 }
 
 .ticket-rejection-input {
-  padding: 0.625rem 0.875rem;
+  width: 100%;
+  padding: 0.5rem;
   border: 1px solid #e5e7eb;
   border-radius: 8px;
   font-size: 0.9rem;
-  min-width: 200px;
+  margin-top: 0.5rem;
+}
+
+.ticket-action-dropdown {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.ticket-action-select {
+  padding: 0.75rem 1rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  background: white;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.ticket-action-select:hover {
+  border-color: #059669;
+}
+
+.ticket-action-select:focus {
+  outline: none;
+  border-color: #059669;
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1);
 }
 
 .ticket-rejection-input:focus {
   outline: none;
-  border-color: #ef4444;
-  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+  border-color: #059669;
 }
 
 .ticket-comments {
