@@ -12,6 +12,7 @@ public class Ticket {
     private AppUser createdBy;
     @ManyToOne
     private AppUser assignedTo;
+    private String title;
     private String category;
     @Column(length = 1200)
     private String description;
@@ -35,6 +36,8 @@ public class Ticket {
     public void setCreatedBy(AppUser createdBy) { this.createdBy = createdBy; }
     public AppUser getAssignedTo() { return assignedTo; }
     public void setAssignedTo(AppUser assignedTo) { this.assignedTo = assignedTo; }
+    public String getTitle() { return title; }
+    public void setTitle(String title) { this.title = title; }
     public String getCategory() { return category; }
     public void setCategory(String category) { this.category = category; }
     public String getDescription() { return description; }

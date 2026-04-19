@@ -2,6 +2,7 @@ package com.sliit.smartcampus.dto;
 import com.sliit.smartcampus.domain.PriorityLevel;
 import jakarta.validation.constraints.*;
 public record TicketRequest(
+  @NotBlank String title,
   @NotNull Long resourceId,
   @NotBlank String category,
   @NotBlank String description,
