@@ -21,8 +21,17 @@ export async function getCurrentUser() {
   return api('/users/me');
 }
 
-export async function getAllUsers() {
-  return api('/users');
+export async function getAllUsers(search = '', role = null, status = null) {
+  const params = new URLSearchParams();
+  if (search) params.append('search', search);
+  if (role) params.append('role', role);
+  if (status) params.append('status', status);
+  const queryString = params.toString();
+  return api(`/users${queryString ? '?' + queryString : ''}`);
+}
+
+export async function getUserById(userId) {
+  return api(`/users/${userId}`);
 }
 
 export async function updateUserRole(userId, role) {
@@ -30,4 +39,15 @@ export async function updateUserRole(userId, role) {
     method: 'PATCH',
     body: JSON.stringify({ role })
   });
+}
+
+export async function updateUserStatus(userId, status) {
+  return api(`/users/${userId}/status`, {
+    method: 'PATCH',
+    body: JSON.stringify({ status })
+  });
+}
+
+export async function getUserStats() {
+  return api('/users/stats');
 }

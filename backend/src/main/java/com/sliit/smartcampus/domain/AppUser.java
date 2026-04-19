@@ -15,14 +15,19 @@ public class AppUser {
     private String provider; // GOOGLE, LOCAL
     private String providerId; // Google user ID
     private String imageUrl; // Profile picture from Google
+    @Enumerated(EnumType.STRING)
+    private UserStatus status; // ACTIVE, BLOCKED, DEACTIVATED
 
-    public AppUser() {}
+    public AppUser() {
+        this.status = UserStatus.ACTIVE;
+    }
     public AppUser(String email, String password, String fullName, Role role) {
         this.email = email;
         this.password = password;
         this.fullName = fullName;
         this.role = role;
         this.provider = "LOCAL";
+        this.status = UserStatus.ACTIVE;
     }
     public Long getId() { return id; }
     public String getEmail() { return email; }
@@ -39,4 +44,6 @@ public class AppUser {
     public void setProviderId(String providerId) { this.providerId = providerId; }
     public String getImageUrl() { return imageUrl; }
     public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
+    public UserStatus getStatus() { return status; }
+    public void setStatus(UserStatus status) { this.status = status; }
 }
