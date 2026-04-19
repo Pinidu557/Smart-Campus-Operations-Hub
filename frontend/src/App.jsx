@@ -7,10 +7,26 @@ import ResourcesPage from './pages/ResourcesPage';
 import BookingsPage from './pages/BookingsPage';
 import TicketsPage from './pages/TicketsPage';
 import NotificationsPage from './pages/NotificationsPage';
+import UsersManagementPage from './pages/UsersManagementPage';
 import StudentHomePage from './pages/StudentHomePage';
 import StudentAboutUsPage from './pages/StudentAboutUsPage';
 import StudentContactUsPage from './pages/StudentContactUsPage';
-import { LogIn } from 'lucide-react';
+import NotificationPanel from './components/NotificationPanel';
+import { LogIn, Users as UsersIcon } from 'lucide-react';
+
+const ProtectedRoute = ({ children, requiredRoles }) => {
+  const user = JSON.parse(localStorage.getItem('smart-campus-user'));
+  
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+  
+  if (requiredRoles && !requiredRoles.includes(user.role)) {
+    return <Navigate to="/" replace />;
+  }
+  
+  return children;
+};
 
 export const AppContext = React.createContext(null);
 
@@ -73,18 +89,51 @@ export default function App() {
             <NavLink to="/bookings" className={({ isActive }) => isActive ? "active" : ""}>Bookings</NavLink>
             <NavLink to="/tickets" className={({ isActive }) => isActive ? "active" : ""}>Tickets</NavLink>
             <NavLink to="/notifications" className={({ isActive }) => isActive ? "active" : ""}>Notifications</NavLink>
+            {user.role === 'ADMIN' && (
+              <NavLink to="/users" className={({ isActive }) => isActive ? "active" : ""}>Users</NavLink>
+            )}
           </nav>
           <button onClick={() => value.setUser(null)}>Logout</button>
         </aside>
         <main className="content">
-          <Routes>
-            <Route path="/" element={<DashboardPage />} />
-            <Route path="/resources" element={<ResourcesPage />} />
-            <Route path="/bookings" element={<BookingsPage />} />
-            <Route path="/tickets" element={<TicketsPage />} />
-            <Route path="/notifications" element={<NotificationsPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+          <div className="floating-notification">
+            <NotificationPanel />
+          </div>
+          <div className="main-content">
+            <Routes>
+              <Route path="/" element={
+                <ProtectedRoute>
+                  <DashboardPage />
+                </ProtectedRoute>
+              } />
+              <Route path="/resources" element={
+                <ProtectedRoute>
+                  <ResourcesPage />
+                </ProtectedRoute>
+              } />
+              <Route path="/bookings" element={
+                <ProtectedRoute>
+                  <BookingsPage />
+                </ProtectedRoute>
+              } />
+              <Route path="/tickets" element={
+                <ProtectedRoute requiredRoles={['ADMIN', 'TECHNICIAN', 'USER']}>
+                  <TicketsPage />
+                </ProtectedRoute>
+              } />
+              <Route path="/notifications" element={
+                <ProtectedRoute>
+                  <NotificationsPage />
+                </ProtectedRoute>
+              } />
+              <Route path="/users" element={
+                <ProtectedRoute requiredRoles={['ADMIN']}>
+                  <UsersManagementPage />
+                </ProtectedRoute>
+              } />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </div>
         </main>
       </div>
     </AppContext.Provider>
