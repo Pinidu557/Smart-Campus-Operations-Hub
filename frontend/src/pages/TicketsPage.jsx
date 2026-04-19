@@ -212,7 +212,7 @@ export default function TicketsPage() {
           <div className="tickets-list-card">
             <h3 className="tickets-list-title">
               <FileText size={20} className="tickets-list-icon" />
-              Your Tickets
+              My Tickets
             </h3>
             
             {tickets.length === 0 ? (
@@ -226,7 +226,6 @@ export default function TicketsPage() {
                   <div key={t.id} className="ticket-card">
                     <div className="ticket-header" onClick={() => toggleTicketExpansion(t.id)}>
                       <div className="ticket-header-left">
-                        <span className="ticket-id">#{t.id}</span>
                         <span className="ticket-category">{t.category}</span>
                       </div>
                       <div className="ticket-header-right">
