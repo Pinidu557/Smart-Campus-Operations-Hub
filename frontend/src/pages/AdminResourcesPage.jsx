@@ -121,6 +121,87 @@ export default function AdminResourcesPage() {
     }));
   };
   
+  const formatAvailability = (availabilityWindow) => {
+    if (!availabilityWindow) return "Not specified";
+    
+    const [startTime, endTime] = availabilityWindow.split(' - ');
+    if (!startTime || !endTime) return availabilityWindow;
+    
+    try {
+      const start = new Date(startTime);
+      const end = new Date(endTime);
+      const now = new Date();
+      
+      const formatDate = (date) => {
+        return date.toLocaleDateString('en-US', {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric'
+        });
+      };
+      
+      const formatTime = (date) => {
+        return date.toLocaleTimeString('en-US', {
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: true
+        });
+      };
+      
+      const getDuration = (start, end) => {
+        const diffMs = end - start;
+        const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+        const diffMinutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+        
+        if (diffHours === 0) return `${diffMinutes} min`;
+        if (diffHours === 1 && diffMinutes === 0) return "1 hour";
+        if (diffHours === 1) return `1 hour ${diffMinutes} min`;
+        if (diffMinutes === 0) return `${diffHours} hours`;
+        return `${diffHours}h ${diffMinutes}m`;
+      };
+      
+      const isToday = (date) => {
+        const today = new Date();
+        return date.toDateString() === today.toDateString();
+      };
+      
+      const isPast = (date) => date < now;
+      const isFuture = (date) => date > now;
+      
+      let dateText = "";
+      if (formatDate(start) === formatDate(end)) {
+        dateText = formatDate(start);
+      } else {
+        dateText = `${formatDate(start)} - ${formatDate(end)}`;
+      }
+      
+      const timeText = `${formatTime(start)} - ${formatTime(end)}`;
+      const duration = getDuration(start, end);
+      
+      let statusIcon = "";
+      if (isPast(end)) {
+        statusIcon = " (Ended)";
+      } else if (isFuture(start)) {
+        statusIcon = " (Upcoming)";
+      } else {
+        statusIcon = " (Active)";
+      }
+      
+      return (
+        <div>
+          <div style={{ fontWeight: "600", color: "#374151", marginBottom: "2px" }}>
+            {dateText} {statusIcon}
+          </div>
+          <div style={{ color: "#6b7280", fontSize: "0.85rem" }}>
+            {timeText} · {duration}
+          </div>
+        </div>
+      );
+    } catch (error) {
+      return availabilityWindow;
+    }
+  };
+  
   const editResource = (resource) => {
     setEditingResource(resource);
     const startTime = resource.availabilityWindow?.split(' - ')[0] || "";
@@ -245,7 +326,7 @@ export default function AdminResourcesPage() {
                 <span style={{ fontWeight: "600", color: "#374151" }}>Location:</span> {r.location}
               </p>
               <p style={{ margin: 0, color: "#6b7280", fontSize: "0.9rem" }}>
-                <span style={{ fontWeight: "600", color: "#374151" }}>Available:</span> {r.availabilityWindow}
+                <span style={{ fontWeight: "600", color: "#374151" }}>Available:</span> {formatAvailability(r.availabilityWindow)}
               </p>
             </div>
             
