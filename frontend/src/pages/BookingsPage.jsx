@@ -432,14 +432,30 @@ export default function BookingsPage() {
         <div className="bookings-modal-overlay" onClick={() => setShowBookingsList(false)}>
           <div className="bookings-modal" onClick={(e) => e.stopPropagation()}>
             <div className="bookings-modal-header">
-              <h2>Existing Bookings</h2>
+              <div>
+                <h2>Existing Bookings</h2>
+                <p style={{ 
+                  margin: '8px 0 0 0', 
+                  fontSize: '14px', 
+                  color: '#6b7280',
+                  fontWeight: '500'
+                }}>
+                  {user?.role === 'ADMIN' 
+                    ? 'Viewing all bookings (Admin access)' 
+                    : 'Viewing your bookings only'
+                  }
+                </p>
+              </div>
               <button className="close-modal-btn" onClick={() => setShowBookingsList(false)}>
                 <X size={20} />
               </button>
             </div>
             <div className="bookings-list">
               {(() => {
-                const userBookings = bookings; // Show all bookings for all users
+                // Bookings are already filtered by backend based on user role:
+                // - Admin sees all bookings
+                // - Regular users see only their own bookings
+                const userBookings = bookings;
                 
                 const approvedBookings = userBookings.filter(b => b.status === 'APPROVED');
                 const pendingBookings = userBookings.filter(b => b.status === 'PENDING');
