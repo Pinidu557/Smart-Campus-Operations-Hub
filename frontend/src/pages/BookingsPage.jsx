@@ -106,6 +106,15 @@ export default function BookingsPage() {
       }
     }
     
+    // Check if attendee count exceeds resource capacity
+    if (selectedResource && selectedResource.capacity) {
+      const attendeeCount = Number(form.expectedAttendees);
+      if (attendeeCount > selectedResource.capacity) {
+        setValidationError(`Cannot book more than ${selectedResource.capacity} attendees. Resource capacity: ${selectedResource.capacity}`);
+        return false;
+      }
+    }
+    
     return true;
   };
 
@@ -276,6 +285,11 @@ export default function BookingsPage() {
               <label className="booking-form-label">
                 <Users size={16} />
                 Expected Attendees
+                {selectedResource?.capacity && (
+                  <span style={{ fontSize: '12px', color: '#666', marginLeft: '8px' }}>
+                    (Max: {selectedResource.capacity})
+                  </span>
+                )}
               </label>
               <input 
                 type="number" 
@@ -283,6 +297,7 @@ export default function BookingsPage() {
                 value={form.expectedAttendees} 
                 onChange={(e) => setForm({ ...form, expectedAttendees: e.target.value })} 
                 min="1" 
+                max={selectedResource?.capacity || ''}
               />
             </div>
 
