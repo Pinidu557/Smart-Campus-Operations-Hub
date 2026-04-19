@@ -128,11 +128,12 @@ export default function ResourcesPage() {
             backgroundClip: "text"
           }}>Resources Catalogue</h1>
           <p style={{ 
-            margin: "0.75rem 0 0 0", 
+            margin: "0.75rem auto 0 auto", 
             color: "#64748b", 
             fontSize: "1.1rem", 
             maxWidth: "600px",
-            lineHeight: "1.6"
+            lineHeight: "1.6",
+            textAlign: "center"
           }}>Discover and book the perfect resources for your academic needs. From study rooms to labs, find everything you need in one place.</p>
         </div>
       
