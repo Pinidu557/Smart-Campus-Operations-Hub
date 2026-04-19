@@ -561,7 +561,7 @@ export default function AdminResourcesPage() {
                     transition: "background 0.2s"
                   }}
                 >
-                  {editingResource ? "Update Resource" : "Add Resource"}
+                  {editingResource ? "Done" : "Add Resource"}
                 </button>
               </div>
               
