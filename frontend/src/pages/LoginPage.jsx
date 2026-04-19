@@ -122,13 +122,6 @@ export default function LoginPage() {
             <p style={{ textAlign: 'center', marginTop: '1rem' }}>
               Don't have an account? <Link to="/register" style={{ color: '#059669', fontWeight: '600' }}>Create account</Link>
             </p>
-            
-            <div className="demo-accounts">
-              <strong>Demo accounts:</strong>
-              <p>admin@campus.local / admin123</p>
-              <p>user@campus.local / user123</p>
-              <p>tech@campus.local / tech123</p>
-            </div>
           </form>
         </div>
       </div>
