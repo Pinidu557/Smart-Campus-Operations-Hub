@@ -81,9 +81,49 @@ export default function TicketsPage() {
 
   const addComment = async (ticketId) => {
     if (!newComments[ticketId]?.trim()) return;
-    await api(`/tickets/${ticketId}/comments`, { method: 'POST', body: JSON.stringify({ content: newComments[ticketId] }) }, user.email);
+    const commentContent = newComments[ticketId];
+    
+    console.log('Adding comment for ticket:', ticketId, 'Content:', commentContent);
+    console.log('Current comments:', comments);
+    
+    // Optimistically add the comment to local state
+    const newComment = {
+      id: Date.now(), // Temporary ID
+      content: commentContent,
+      author: { id: user.id, fullName: user.fullName },
+      createdAt: new Date().toISOString()
+    };
+    
+    console.log('New comment object:', newComment);
+    
+    setComments(prev => {
+      const updated = {
+        ...prev,
+        [ticketId]: [...(prev[ticketId] || []), newComment]
+      };
+      console.log('Updated comments state:', updated);
+      return updated;
+    });
+    
     setNewComments(prev => ({ ...prev, [ticketId]: '' }));
-    load();
+    
+    // Then call the API to persist it (don't reload, keep optimistic update)
+    try {
+      const savedComment = await api(`/tickets/${ticketId}/comments`, { method: 'POST', body: JSON.stringify({ content: commentContent }) }, user.email);
+      console.log('Saved comment from server:', savedComment);
+      // Update the optimistic comment with the real server data
+      setComments(prev => ({
+        ...prev,
+        [ticketId]: (prev[ticketId] || []).map(c => c.id === newComment.id ? savedComment : c)
+      }));
+    } catch (error) {
+      // If the API call fails, remove the optimistic comment
+      console.error('Failed to add comment:', error);
+      setComments(prev => ({
+        ...prev,
+        [ticketId]: (prev[ticketId] || []).filter(c => c.id !== newComment.id)
+      }));
+    }
   };
 
   const updateComment = async (ticketId, commentId, content) => {
