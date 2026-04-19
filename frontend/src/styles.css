@@ -1560,6 +1560,7 @@ textarea {
     transform: translateY(-10px);
     opacity: 0;
   }
+
   to {
     transform: translateY(0);
     opacity: 1;
@@ -1743,7 +1744,7 @@ textarea {
   background: linear-gradient(145deg, #ffffff 0%, #f8fafc 50%, #f1f5f9 100%);
   border-radius: 24px;
   padding: 2.5rem;
-  box-shadow: 
+  box-shadow:
     0 8px 32px rgba(5, 150, 105, 0.08),
     0 2px 8px rgba(0, 0, 0, 0.04),
     inset 0 1px 0 rgba(255, 255, 255, 0.8);
@@ -1784,7 +1785,7 @@ textarea {
 
 .resource-card:hover {
   transform: translateY(-12px) rotateX(2deg);
-  box-shadow: 
+  box-shadow:
     0 20px 60px rgba(5, 150, 105, 0.2),
     0 8px 24px rgba(0, 0, 0, 0.12),
     inset 0 1px 0 rgba(255, 255, 255, 0.9);
@@ -1801,7 +1802,7 @@ textarea {
   padding: 2rem;
   border-radius: 50%;
   margin-bottom: 1.5rem;
-  box-shadow: 
+  box-shadow:
     0 8px 24px rgba(5, 150, 105, 0.15),
     inset 0 2px 4px rgba(255, 255, 255, 0.5);
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
@@ -1824,7 +1825,7 @@ textarea {
 
 .resource-card:hover .resource-card-icon {
   transform: scale(1.15) rotate(5deg);
-  box-shadow: 
+  box-shadow:
     0 12px 36px rgba(5, 150, 105, 0.25),
     inset 0 2px 6px rgba(255, 255, 255, 0.6);
 }
@@ -1886,7 +1887,7 @@ textarea {
   width: 100%;
   justify-content: center;
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 
+  box-shadow:
     0 6px 20px rgba(5, 150, 105, 0.3),
     inset 0 1px 0 rgba(255, 255, 255, 0.2);
   position: relative;
@@ -1932,7 +1933,7 @@ textarea {
 
 .resource-book-btn:hover {
   transform: translateY(-3px) scale(1.02);
-  box-shadow: 
+  box-shadow:
     0 12px 40px rgba(5, 150, 105, 0.4),
     inset 0 1px 0 rgba(255, 255, 255, 0.3);
   background: linear-gradient(135deg, #047857 0%, #065f46 50%, #022c22 100%);
@@ -1940,7 +1941,7 @@ textarea {
 
 .resource-book-btn:active {
   transform: translateY(-1px) scale(1.01);
-  box-shadow: 
+  box-shadow:
     0 8px 24px rgba(5, 150, 105, 0.35),
     inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
@@ -1992,6 +1993,7 @@ textarea {
     transform: translateX(30px);
     opacity: 0;
   }
+
   to {
     transform: translateX(0);
     opacity: 1;
@@ -2545,6 +2547,16 @@ textarea {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+}
+
+.ticket-edit-icon {
+  color: #6b7280;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.ticket-edit-icon:hover {
+  color: #059669;
 }
 
 .ticket-status-badge,
