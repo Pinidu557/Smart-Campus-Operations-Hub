@@ -410,20 +410,7 @@ export default function BookingsPage() {
                   Cancel Booking
                 </button>
               )}
-              {user?.role === 'ADMIN' && (
-                <div style={{ 
-                  padding: '8px 16px', 
-                  backgroundColor: '#f3f4f6', 
-                  borderRadius: '6px', 
-                  color: '#6b7280', 
-                  fontSize: '14px',
-                  textAlign: 'center',
-                  border: '1px solid #d1d5db'
-                }}>
-                  Admin View - Cannot Book
-                </div>
-              )}
-            </div>
+                          </div>
           );
         })}
       </div>
