@@ -436,7 +436,7 @@ export default function BookingsPage() {
                         </>
                       )}
                       {(user.role === 'ADMIN' || user.email === b.requestedBy?.email) && b.status !== 'CANCELLED' && (
-                        <button className="booking-action-btn cancel" onClick={() => cancel(b.id)}>
+                        <button className="booking-action-btn cancel" onClick={() => cancelBooking(b.id)}>
                           <Trash2 size={16} />
                           Cancel
                         </button>
