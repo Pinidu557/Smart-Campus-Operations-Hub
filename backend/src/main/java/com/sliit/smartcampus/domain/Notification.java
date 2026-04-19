@@ -10,6 +10,7 @@ public class Notification {
     @ManyToOne(optional = false)
     private AppUser recipient;
     private String message;
+    @Column(name = "`read`")
     private boolean read;
     private LocalDateTime createdAt;
 

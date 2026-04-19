@@ -4,6 +4,9 @@ create table if not exists app_user (
   password varchar(255),
   full_name varchar(255),
   role varchar(50),
+  provider varchar(50),
+  provider_id varchar(255),
+  image_url varchar(500),
   constraint uk_app_user_email unique (email)
 );
 

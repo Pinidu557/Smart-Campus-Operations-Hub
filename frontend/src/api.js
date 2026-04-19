@@ -1,10 +1,10 @@
-const API_URL = "http://localhost:8094/api";
+const API_URL = "http://localhost:8095/api";
 
-export async function api(path, options = {}, email) {
+export async function api(path, options = {}) {
   const res = await fetch(`${API_URL}${path}`, {
+    credentials: 'include', // Include cookies for OAuth 2.0 session authentication
     headers: {
       "Content-Type": "application/json",
-      ...(email ? { "X-User-Email": email } : {}),
       ...(options.headers || {}),
     },
     ...options,
@@ -15,4 +15,16 @@ export async function api(path, options = {}, email) {
   }
   if (res.status === 204) return null;
   return res.json();
+}
+
+export async function getNotifications() {
+  return api('/notifications');
+}
+
+export async function markNotificationAsRead(id) {
+  return api(`/notifications/${id}/read`, { method: 'PATCH' });
+}
+
+export function getGoogleLoginUrl() {
+  return "http://localhost:8095/oauth2/authorization/google";
 }

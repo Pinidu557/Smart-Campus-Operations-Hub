@@ -12,7 +12,8 @@ export default function ResourcesPage() {
     type: "",
     capacity: 1,
     location: "",
-    availabilityWindow: "",
+    startTime: "",
+    endTime: "",
     status: "ACTIVE",
   });
 
@@ -20,27 +21,33 @@ export default function ResourcesPage() {
     load();
   }, []);
   const load = async () =>
-    setResources(await api("/resources", {}, user.email));
+    setResources(await api("/resources"));
 
   const submit = async (event) => {
     event.preventDefault();
     setError("");
     try {
+      // Combine start and end times into availability window
+      const availabilityWindow = form.startTime && form.endTime 
+        ? `${form.startTime} - ${form.endTime}`
+        : "";
+      
       const payload = {
         ...form,
+        availabilityWindow,
         capacity: Number(form.capacity),
       };
       await api(
         "/resources",
-        { method: "POST", body: JSON.stringify(payload) },
-        user.email,
+        { method: "POST", body: JSON.stringify(payload) }
       );
       setForm({
         name: "",
         type: "",
         capacity: 1,
         location: "",
-        availabilityWindow: "",
+        startTime: "",
+        endTime: "",
         status: "ACTIVE",
       });
       await load();
@@ -91,10 +98,22 @@ export default function ResourcesPage() {
             required
           />
           <input
-            placeholder="Availability Window"
-            value={form.availabilityWindow}
+            type="datetime-local"
+            placeholder="Start Time"
+            value={form.startTime}
+            min={new Date().toISOString().slice(0, 16)}
             onChange={(e) =>
-              setForm({ ...form, availabilityWindow: e.target.value })
+              setForm({ ...form, startTime: e.target.value })
+            }
+            required
+          />
+          <input
+            type="datetime-local"
+            placeholder="End Time"
+            value={form.endTime}
+            min={form.startTime || new Date().toISOString().slice(0, 16)}
+            onChange={(e) =>
+              setForm({ ...form, endTime: e.target.value })
             }
             required
           />

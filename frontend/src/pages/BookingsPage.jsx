@@ -11,19 +11,64 @@ export default function BookingsPage() {
   const [bookings, setBookings] = useState([]);
   const [form, setForm] = useState(emptyForm);
   const [message, setMessage] = useState('');
+  const [validationError, setValidationError] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [selectedResource, setSelectedResource] = useState(null);
   const [showBookingsList, setShowBookingsList] = useState(false);
 
   useEffect(() => { load(); }, []);
   const load = async () => {
-    setResources(await api('/resources', {}, user.email));
-    setBookings(await api('/bookings', {}, user.email));
+    setResources(await api('/resources'));
+    setBookings(await api('/bookings'));
+  };
+
+  const parseAvailabilityWindow = (availabilityWindow) => {
+    if (!availabilityWindow) return { startTime: null, endTime: null };
+    
+    const parts = availabilityWindow.split(' - ');
+    if (parts.length === 2) {
+      return {
+        startTime: parts[0].trim(),
+        endTime: parts[1].trim()
+      };
+    }
+    return { startTime: null, endTime: null };
+  };
+
+  const getResourceBookingStatus = (resourceId) => {
+    // Check ALL approved bookings for this resource
+    const approvedBookings = bookings.filter(booking => 
+      booking.resource?.id === resourceId && 
+      booking.status === 'APPROVED'
+    );
+    
+    if (approvedBookings.length > 0) {
+      const activeBooking = approvedBookings[0];
+      const isCurrentUserBooking = activeBooking.requestedBy?.email === user?.email;
+      
+      return {
+        isBooked: true,
+        booking: activeBooking,
+        bookedPeriod: `${new Date(activeBooking.startTime).toLocaleDateString()} ${new Date(activeBooking.startTime).toLocaleTimeString()} - ${new Date(activeBooking.endTime).toLocaleTimeString()}`,
+        isCurrentUserBooking,
+        bookedBy: isCurrentUserBooking ? 'You' : activeBooking.requestedBy?.fullName || 'Another user'
+      };
+    }
+    
+    return { isBooked: false, booking: null, bookedPeriod: null, isCurrentUserBooking: false, bookedBy: null };
   };
 
   const openBookingForm = (resource) => {
     setSelectedResource(resource);
-    setForm({ ...emptyForm, resourceId: resource.id });
+    const availability = parseAvailabilityWindow(resource.availabilityWindow);
+    
+    // Set form with resource constraints
+    setForm({ 
+      ...emptyForm, 
+      resourceId: resource.id,
+      startTime: availability.startTime || '',
+      endTime: availability.endTime || ''
+    });
     setShowForm(true);
   };
 
@@ -34,9 +79,57 @@ export default function BookingsPage() {
     setMessage('');
   };
 
+  const validateForm = () => {
+    setValidationError('');
+    
+    if (!form.startTime || !form.endTime) {
+      setValidationError('Please select both start and end times');
+      return false;
+    }
+    
+    const startDate = new Date(form.startTime);
+    const endDate = new Date(form.endTime);
+    
+    if (endDate <= startDate) {
+      setValidationError('End time must be after start time');
+      return false;
+    }
+    
+    // Check if booking is within resource availability
+    if (selectedResource && selectedResource.availabilityWindow) {
+      const availability = parseAvailabilityWindow(selectedResource.availabilityWindow);
+      
+      if (availability.startTime && availability.endTime) {
+        const resourceStart = new Date(availability.startTime);
+        const resourceEnd = new Date(availability.endTime);
+        
+        if (startDate < resourceStart || endDate > resourceEnd) {
+          setValidationError(`Booking must be within resource availability: ${resourceStart.toLocaleString()} - ${resourceEnd.toLocaleString()}`);
+          return false;
+        }
+      }
+    }
+    
+    // Check if attendee count exceeds resource capacity
+    if (selectedResource && selectedResource.capacity) {
+      const attendeeCount = Number(form.expectedAttendees);
+      if (attendeeCount > selectedResource.capacity) {
+        setValidationError(`Cannot book more than ${selectedResource.capacity} attendees. Resource capacity: ${selectedResource.capacity}`);
+        return false;
+      }
+    }
+    
+    return true;
+  };
+
   const submit = async (e) => {
     e.preventDefault();
     setMessage('');
+    
+    if (!validateForm()) {
+      return;
+    }
+    
     try {
       await api('/bookings', {
         method: 'POST',
@@ -45,9 +138,10 @@ export default function BookingsPage() {
           resourceId: Number(form.resourceId),
           expectedAttendees: Number(form.expectedAttendees)
         })
-      }, user.email);
+      });
       setMessage('Booking created successfully');
       setForm(emptyForm);
+      setValidationError('');
       load();
       setTimeout(() => closeForm(), 1500);
     } catch (err) {
@@ -56,14 +150,31 @@ export default function BookingsPage() {
   };
 
   const decide = async (id, approved) => {
-    await api(`/bookings/${id}/decision`, {
-      method: 'PATCH',
-      body: JSON.stringify({ approved, reason: approved ? 'Approved by admin' : 'Rejected by admin' })
-    }, user.email);
-    load();
+    const action = approved ? 'approve' : 'reject';
+    const confirmation = window.confirm(`Are you sure you want to ${action} this booking?`);
+    
+    if (confirmation) {
+      await api(`/bookings/${id}/decision`, {
+        method: 'PATCH',
+        body: JSON.stringify({ approved, reason: approved ? 'Approved by admin' : 'Rejected by admin' })
+      });
+      load();
+    }
   };
 
-  const cancel = async (id) => { await api(`/bookings/${id}/cancel`, { method: 'PATCH' }, user.email); load(); };
+  const cancel = async (id) => { await api(`/bookings/${id}/cancel`, { method: 'PATCH' }); load(); };
+
+  const cancelBooking = async (bookingId) => {
+    if (window.confirm('Are you sure you want to cancel this booking?')) {
+      try {
+        await api(`/bookings/${bookingId}/cancel`, { method: 'PATCH' });
+        load(); // Refresh bookings list
+      } catch (err) {
+        console.error('Error cancelling booking:', err);
+        alert('Failed to cancel booking. Please try again.');
+      }
+    }
+  };
 
   const getStatusBadge = (status) => {
     const styles = {
@@ -100,6 +211,21 @@ export default function BookingsPage() {
             {/* <Plus className="booking-form-icon" size={20} /> */}
             <h2>Book: {selectedResource?.name}</h2>
           </div>
+          
+          {/* Show resource availability */}
+          {selectedResource?.availabilityWindow && (
+            <div style={{ 
+              backgroundColor: '#f0f9ff', 
+              border: '1px solid #0ea5e9', 
+              borderRadius: '8px', 
+              padding: '12px', 
+              marginBottom: '20px',
+              fontSize: '14px'
+            }}>
+              <strong>Resource Availability:</strong> {selectedResource.availabilityWindow}
+            </div>
+          )}
+          
           <form className="booking-form" onSubmit={submit}>
             <div className="booking-form-row">
               <div className="booking-form-group">
@@ -111,6 +237,16 @@ export default function BookingsPage() {
                   type="datetime-local" 
                   className="booking-form-input"
                   value={form.startTime} 
+                  min={(() => {
+                    const availability = selectedResource?.availabilityWindow ? 
+                      parseAvailabilityWindow(selectedResource.availabilityWindow) : null;
+                    return availability?.startTime || new Date().toISOString().slice(0, 16);
+                  })()}
+                  max={(() => {
+                    const availability = selectedResource?.availabilityWindow ? 
+                      parseAvailabilityWindow(selectedResource.availabilityWindow) : null;
+                    return availability?.endTime || null;
+                  })()}
                   onChange={(e) => setForm({ ...form, startTime: e.target.value })} 
                   required 
                 />
@@ -124,6 +260,16 @@ export default function BookingsPage() {
                   type="datetime-local" 
                   className="booking-form-input"
                   value={form.endTime} 
+                  min={form.startTime || (() => {
+                    const availability = selectedResource?.availabilityWindow ? 
+                      parseAvailabilityWindow(selectedResource.availabilityWindow) : null;
+                    return availability?.startTime || new Date().toISOString().slice(0, 16);
+                  })()}
+                  max={(() => {
+                    const availability = selectedResource?.availabilityWindow ? 
+                      parseAvailabilityWindow(selectedResource.availabilityWindow) : null;
+                    return availability?.endTime || null;
+                  })()}
                   onChange={(e) => setForm({ ...form, endTime: e.target.value })} 
                   required 
                 />
@@ -148,6 +294,11 @@ export default function BookingsPage() {
               <label className="booking-form-label">
                 <Users size={16} />
                 Expected Attendees
+                {selectedResource?.capacity && (
+                  <span style={{ fontSize: '12px', color: '#666', marginLeft: '8px' }}>
+                    (Max: {selectedResource.capacity})
+                  </span>
+                )}
               </label>
               <input 
                 type="number" 
@@ -155,6 +306,7 @@ export default function BookingsPage() {
                 value={form.expectedAttendees} 
                 onChange={(e) => setForm({ ...form, expectedAttendees: e.target.value })} 
                 min="1" 
+                max={selectedResource?.capacity || ''}
               />
             </div>
 
@@ -162,6 +314,7 @@ export default function BookingsPage() {
               {/* <Plus size={18} /> */}
               Submit Booking
             </button>
+            {validationError && <p className="booking-message" style={{ color: '#dc2626' }}>{validationError}</p>}
             {message && <p className="booking-message">{message}</p>}
           </form>
         </div>
@@ -177,7 +330,9 @@ export default function BookingsPage() {
             <Calendar className="bookings-title-icon" size={32} />
             Resource Bookings
           </h1>
-          <p className="bookings-subtitle">Select a resource to make a booking</p>
+          <p className="bookings-subtitle">
+            {user?.role === 'ADMIN' ? 'View and manage resource bookings' : 'Select a resource to make a booking'}
+          </p>
         </div>
         <button className="view-bookings-btn" onClick={() => setShowBookingsList(true)}>
           <Calendar size={18} />
@@ -186,19 +341,72 @@ export default function BookingsPage() {
       </div>
 
       <div className="resources-grid">
-        {resources.map(resource => (
-          <div key={resource.id} className="resource-card">
-            <div className="resource-card-icon">
-              <Building2 size={32} />
+        {resources.map(resource => {
+          const bookingStatus = getResourceBookingStatus(resource.id);
+          
+          return (
+            <div key={resource.id} className="resource-card">
+              <div className="resource-card-icon">
+                <Building2 size={32} />
+              </div>
+              <h3 className="resource-card-title">{resource.name}</h3>
+              <p className="resource-card-description">
+                {bookingStatus.isBooked ? (
+                  <>
+                    <span style={{ 
+                      backgroundColor: '#dc2626', 
+                      color: 'white', 
+                      padding: '4px 8px', 
+                      borderRadius: '4px', 
+                      fontSize: '12px',
+                      fontWeight: 'bold',
+                      display: 'inline-block',
+                      marginBottom: '8px'
+                    }}>
+                      BOOKED
+                    </span>
+                    <br />
+                    <span style={{ fontSize: '12px', color: '#666' }}>
+                      Booked by: {bookingStatus.bookedBy}
+                    </span>
+                    <br />
+                    {bookingStatus.bookedPeriod}
+                  </>
+                ) : (
+                  'Available for booking'
+                )}
+              </p>
+              {user?.role !== 'ADMIN' && !bookingStatus.isBooked && (
+                <button className="resource-book-btn" onClick={() => openBookingForm(resource)}>
+                  <Plus size={18} />
+                  Make Booking
+                </button>
+              )}
+              {user?.role !== 'ADMIN' && bookingStatus.isBooked && bookingStatus.isCurrentUserBooking && (
+                <button 
+                  className="resource-book-btn" 
+                  style={{ backgroundColor: '#dc2626' }}
+                  onClick={() => cancelBooking(bookingStatus.booking.id)}
+                >
+                  Cancel Booking
+                </button>
+              )}
+              {user?.role === 'ADMIN' && (
+                <div style={{ 
+                  padding: '8px 16px', 
+                  backgroundColor: '#f3f4f6', 
+                  borderRadius: '6px', 
+                  color: '#6b7280', 
+                  fontSize: '14px',
+                  textAlign: 'center',
+                  border: '1px solid #d1d5db'
+                }}>
+                  Admin View - Cannot Book
+                </div>
+              )}
             </div>
-            <h3 className="resource-card-title">{resource.name}</h3>
-            <p className="resource-card-description">{resource.description || 'Available for booking'}</p>
-            <button className="resource-book-btn" onClick={() => openBookingForm(resource)}>
-              <Plus size={18} />
-              Make Booking
-            </button>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {showBookingsList && (
@@ -211,60 +419,101 @@ export default function BookingsPage() {
               </button>
             </div>
             <div className="bookings-list">
-              {bookings.length === 0 ? (
-                <div className="bookings-empty">
-                  <Calendar size={48} className="bookings-empty-icon" />
-                  <p>No bookings found</p>
-                </div>
-              ) : (
-                bookings.map(b => (
-                  <div key={b.id} className="booking-item">
-                    <div className="booking-item-header">
-                      <div className="booking-item-title">
-                        <Building2 size={18} className="booking-item-icon" />
-                        <h3>{b.resource?.name}</h3>
+              {(() => {
+                const userBookings = user?.role === 'ADMIN' ? bookings : bookings.filter(b => b.requestedBy?.email === user?.email);
+                
+                const approvedBookings = userBookings.filter(b => b.status === 'APPROVED');
+                const pendingBookings = userBookings.filter(b => b.status === 'PENDING');
+                const cancelledBookings = userBookings.filter(b => b.status === 'CANCELLED');
+                
+                const renderBookingSection = (title, bookings, statusColor) => (
+                  <div key={title} style={{ marginBottom: '24px' }}>
+                    <h3 style={{ 
+                      color: statusColor, 
+                      fontSize: '18px', 
+                      fontWeight: 'bold', 
+                      marginBottom: '12px',
+                      borderBottom: `2px solid ${statusColor}`,
+                      paddingBottom: '8px'
+                    }}>
+                      {title} ({bookings.length})
+                    </h3>
+                    {bookings.length === 0 ? (
+                      <div style={{ 
+                        padding: '16px', 
+                        backgroundColor: '#f9fafb', 
+                        borderRadius: '8px', 
+                        textAlign: 'center',
+                        color: '#6b7280',
+                        fontStyle: 'italic'
+                      }}>
+                        No {title.toLowerCase()} bookings
                       </div>
-                      <span className={`booking-status-badge ${getStatusBadge(b.status)}`}>
-                        {b.status}
-                      </span>
-                    </div>
-                    <div className="booking-item-details">
-                      <div className="booking-detail">
-                        <Clock size={16} className="booking-detail-icon" />
-                        <span>{formatDate(b.startTime)} - {formatDate(b.endTime)}</span>
-                      </div>
-                      <div className="booking-detail">
-                        <Users size={16} className="booking-detail-icon" />
-                        <span>{b.expectedAttendees} attendees</span>
-                      </div>
-                      <div className="booking-detail">
-                        <MapPin size={16} className="booking-detail-icon" />
-                        <span>{b.purpose}</span>
-                      </div>
-                    </div>
-                    <div className="booking-item-actions">
-                      {user.role === 'ADMIN' && b.status === 'PENDING' && (
-                        <>
-                          <button className="booking-action-btn approve" onClick={() => decide(b.id, true)}>
-                            <Check size={16} />
-                            Approve
-                          </button>
-                          <button className="booking-action-btn reject" onClick={() => decide(b.id, false)}>
-                            <X size={16} />
-                            Reject
-                          </button>
-                        </>
-                      )}
-                      {(user.role === 'ADMIN' || user.email === b.requestedBy?.email) && b.status !== 'CANCELLED' && (
-                        <button className="booking-action-btn cancel" onClick={() => cancel(b.id)}>
-                          <Trash2 size={16} />
-                          Cancel
-                        </button>
-                      )}
-                    </div>
+                    ) : (
+                      bookings.map(b => (
+                        <div key={b.id} className="booking-item">
+                          <div className="booking-item-header">
+                            <div className="booking-item-title">
+                              <Building2 size={18} className="booking-item-icon" />
+                              <h3>{b.resource?.name}</h3>
+                            </div>
+                            <span className={`booking-status-badge ${getStatusBadge(b.status)}`}>
+                              {b.status}
+                            </span>
+                          </div>
+                          <div className="booking-item-details">
+                            <div className="booking-detail">
+                              <Clock size={16} className="booking-detail-icon" />
+                              <span>{formatDate(b.startTime)} - {formatDate(b.endTime)}</span>
+                            </div>
+                            <div className="booking-detail">
+                              <Users size={16} className="booking-detail-icon" />
+                              <span>{b.expectedAttendees} attendees</span>
+                            </div>
+                            <div className="booking-detail">
+                              <MapPin size={16} className="booking-detail-icon" />
+                              <span>{b.purpose}</span>
+                            </div>
+                          </div>
+                          <div className="booking-item-actions">
+                            {user.role === 'ADMIN' && b.status === 'PENDING' && (
+                              <>
+                                <button className="booking-action-btn approve" onClick={() => decide(b.id, true)}>
+                                  <Check size={16} />
+                                  Approve
+                                </button>
+                                <button className="booking-action-btn reject" onClick={() => decide(b.id, false)}>
+                                  <X size={16} />
+                                  Reject
+                                </button>
+                              </>
+                            )}
+                            {(user.role === 'ADMIN' || user.email === b.requestedBy?.email) && b.status !== 'CANCELLED' && (
+                              <button className="booking-action-btn cancel" onClick={() => cancelBooking(b.id)}>
+                                <Trash2 size={16} />
+                                Cancel
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      ))
+                    )}
                   </div>
-                ))
-              )}
+                );
+                
+                return userBookings.length === 0 ? (
+                  <div className="bookings-empty">
+                    <Calendar size={48} className="bookings-empty-icon" />
+                    <p>No bookings found</p>
+                  </div>
+                ) : (
+                  <>
+                    {renderBookingSection('Approved', approvedBookings, '#10b981')}
+                    {renderBookingSection('Pending', pendingBookings, '#f59e0b')}
+                    {renderBookingSection('Cancelled', cancelledBookings, '#ef4444')}
+                  </>
+                );
+              })()}
             </div>
           </div>
         </div>

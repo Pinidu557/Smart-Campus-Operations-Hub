@@ -4,6 +4,7 @@ import com.sliit.smartcampus.domain.AppUser;
 import com.sliit.smartcampus.dto.BookingDecisionRequest;
 import com.sliit.smartcampus.dto.BookingRequest;
 import com.sliit.smartcampus.repository.AppUserRepository;
+import com.sliit.smartcampus.security.SecurityUtils;
 import com.sliit.smartcampus.service.BookingService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -18,14 +19,14 @@ public class BookingController {
     public BookingController(BookingService service, AppUserRepository userRepository) { this.service = service; this.userRepository = userRepository; }
 
     @GetMapping
-    public ResponseEntity<?> getBookings(@RequestHeader("X-User-Email") String email) {
-        AppUser currentUser = userRepository.findByEmail(email).orElseThrow();
+    public ResponseEntity<?> getBookings() {
+        AppUser currentUser = SecurityUtils.getCurrentUser(userRepository);
         return ResponseEntity.ok(service.getBookings(currentUser));
     }
 
     @PostMapping
-    public ResponseEntity<?> create(@Valid @RequestBody BookingRequest request, @RequestHeader("X-User-Email") String email) {
-        AppUser currentUser = userRepository.findByEmail(email).orElseThrow();
+    public ResponseEntity<?> create(@Valid @RequestBody BookingRequest request) {
+        AppUser currentUser = SecurityUtils.getCurrentUser(userRepository);
         return ResponseEntity.status(HttpStatus.CREATED).body(service.create(request, currentUser));
     }
 
@@ -35,8 +36,8 @@ public class BookingController {
     }
 
     @PatchMapping("/{id}/cancel")
-    public ResponseEntity<?> cancel(@PathVariable Long id, @RequestHeader("X-User-Email") String email) {
-        AppUser currentUser = userRepository.findByEmail(email).orElseThrow();
+    public ResponseEntity<?> cancel(@PathVariable Long id) {
+        AppUser currentUser = SecurityUtils.getCurrentUser(userRepository);
         return ResponseEntity.ok(service.cancel(id, currentUser));
     }
 }
