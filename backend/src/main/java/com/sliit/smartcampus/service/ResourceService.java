@@ -1,8 +1,12 @@
 package com.sliit.smartcampus.service;
 
+import com.sliit.smartcampus.domain.Booking;
+import com.sliit.smartcampus.domain.BookingStatus;
 import com.sliit.smartcampus.domain.Resource;
+import com.sliit.smartcampus.domain.ResourceStatus;
 import com.sliit.smartcampus.dto.ResourceRequest;
 import com.sliit.smartcampus.exception.NotFoundException;
+import com.sliit.smartcampus.repository.BookingRepository;
 import com.sliit.smartcampus.repository.ResourceRepository;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -10,7 +14,12 @@ import org.springframework.stereotype.Service;
 @Service
 public class ResourceService {
     private final ResourceRepository repository;
-    public ResourceService(ResourceRepository repository) { this.repository = repository; }
+    private final BookingRepository bookingRepository;
+    
+    public ResourceService(ResourceRepository repository, BookingRepository bookingRepository) { 
+        this.repository = repository; 
+        this.bookingRepository = bookingRepository;
+    }
 
     public List<Resource> findAll() { return repository.findAll(); }
     public Resource findById(Long id) { return repository.findById(id).orElseThrow(() -> new NotFoundException("Resource not found")); }
@@ -22,7 +31,16 @@ public class ResourceService {
 
     public Resource update(Long id, ResourceRequest request) {
         Resource resource = findById(id);
-        return repository.save(map(resource, request));
+        ResourceStatus oldStatus = resource.getStatus();
+        
+        Resource updatedResource = repository.save(map(resource, request));
+        
+        // If resource status changed to OUT_OF_SERVICE, update existing bookings
+        if (oldStatus != ResourceStatus.OUT_OF_SERVICE && updatedResource.getStatus() == ResourceStatus.OUT_OF_SERVICE) {
+            updateBookingsForOutOfServiceResource(updatedResource.getId());
+        }
+        
+        return updatedResource;
     }
 
     public void delete(Long id) { repository.delete(findById(id)); }
@@ -35,5 +53,18 @@ public class ResourceService {
         resource.setAvailabilityWindow(request.availabilityWindow());
         resource.setStatus(request.status());
         return resource;
+    }
+    
+    private void updateBookingsForOutOfServiceResource(Long resourceId) {
+        List<Booking> activeBookings = bookingRepository.findByResourceIdAndStatusIn(
+            resourceId, 
+            List.of(BookingStatus.PENDING, BookingStatus.APPROVED)
+        );
+        
+        for (Booking booking : activeBookings) {
+            booking.setStatus(BookingStatus.CANCELLED);
+            booking.setDecisionReason("Resource marked as out of service");
+            bookingRepository.save(booking);
+        }
     }
 }
