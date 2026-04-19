@@ -391,13 +391,15 @@ export default function BookingsPage() {
               </button>
             </div>
             <div className="bookings-list">
-              {bookings.length === 0 ? (
-                <div className="bookings-empty">
-                  <Calendar size={48} className="bookings-empty-icon" />
-                  <p>No bookings found</p>
-                </div>
-              ) : (
-                bookings.map(b => (
+              {(() => {
+                const userBookings = user?.role === 'ADMIN' ? bookings : bookings.filter(b => b.requestedBy?.email === user?.email);
+                return userBookings.length === 0 ? (
+                  <div className="bookings-empty">
+                    <Calendar size={48} className="bookings-empty-icon" />
+                    <p>No bookings found</p>
+                  </div>
+                ) : (
+                  userBookings.map(b => (
                   <div key={b.id} className="booking-item">
                     <div className="booking-item-header">
                       <div className="booking-item-title">
@@ -444,7 +446,8 @@ export default function BookingsPage() {
                     </div>
                   </div>
                 ))
-              )}
+              );
+              })()}
             </div>
           </div>
         </div>
