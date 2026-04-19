@@ -30,9 +30,9 @@ public class UserController {
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> getAllUsers(
-            @RequestParam(required = false) String search,
-            @RequestParam(required = false) Role role,
-            @RequestParam(required = false) UserStatus status) {
+            @RequestParam(required = false, value = "search") String search,
+            @RequestParam(required = false, value = "role") Role role,
+            @RequestParam(required = false, value = "status") UserStatus status) {
         List<AppUser> users;
         
         if (search != null && !search.isEmpty()) {
@@ -60,7 +60,7 @@ public class UserController {
 
     @GetMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<?> getUserById(@PathVariable Long id) {
+    public ResponseEntity<?> getUserById(@PathVariable(value = "id") Long id) {
         AppUser user = userRepository.findById(id)
             .orElseThrow(() -> new RuntimeException("User not found"));
         return ResponseEntity.ok(user);
@@ -68,7 +68,7 @@ public class UserController {
 
     @PatchMapping("/{id}/role")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<?> updateUserRole(@PathVariable Long id, @RequestBody RoleUpdateRequest request) {
+    public ResponseEntity<?> updateUserRole(@PathVariable(value = "id") Long id, @RequestBody RoleUpdateRequest request) {
         AppUser user = userRepository.findById(id)
             .orElseThrow(() -> new RuntimeException("User not found"));
         user.setRole(request.getRole());
@@ -78,7 +78,7 @@ public class UserController {
 
     @PatchMapping("/{id}/status")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<?> updateUserStatus(@PathVariable Long id, @RequestBody StatusUpdateRequest request) {
+    public ResponseEntity<?> updateUserStatus(@PathVariable(value = "id") Long id, @RequestBody StatusUpdateRequest request) {
         AppUser user = userRepository.findById(id)
             .orElseThrow(() -> new RuntimeException("User not found"));
         user.setStatus(request.getStatus());

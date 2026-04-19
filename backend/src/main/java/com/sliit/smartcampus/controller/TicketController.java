@@ -34,32 +34,32 @@ public class TicketController {
     }
 
     @PatchMapping("/{id}/assign")
-    public ResponseEntity<?> assign(@PathVariable Long id, @Valid @RequestBody AssignTicketRequest request) {
+    public ResponseEntity<?> assign(@PathVariable(value = "id") Long id, @Valid @RequestBody AssignTicketRequest request) {
         return ResponseEntity.ok(service.assign(id, request));
     }
 
     @PatchMapping("/{id}/status")
-    public ResponseEntity<?> updateStatus(@PathVariable Long id, @Valid @RequestBody TicketStatusRequest request) {
+    public ResponseEntity<?> updateStatus(@PathVariable(value = "id") Long id, @Valid @RequestBody TicketStatusRequest request) {
         return ResponseEntity.ok(service.updateStatus(id, request));
     }
 
     @GetMapping("/{ticketId}/comments")
-    public ResponseEntity<?> getComments(@PathVariable(name = "ticketId") Long ticketId) { return ResponseEntity.ok(service.getComments(ticketId)); }
+    public ResponseEntity<?> getComments(@PathVariable(value = "ticketId") Long ticketId) { return ResponseEntity.ok(service.getComments(ticketId)); }
 
     @PostMapping("/{ticketId}/comments")
-    public ResponseEntity<?> addComment(@PathVariable(name = "ticketId") Long ticketId, @Valid @RequestBody CommentRequest request) {
+    public ResponseEntity<?> addComment(@PathVariable(value = "ticketId") Long ticketId, @Valid @RequestBody CommentRequest request) {
         AppUser currentUser = SecurityUtils.getCurrentUser(userRepository);
         return ResponseEntity.status(HttpStatus.CREATED).body(service.addComment(ticketId, request, currentUser));
     }
 
     @PutMapping("/{ticketId}/comments/{commentId}")
-    public ResponseEntity<?> updateComment(@PathVariable(name = "ticketId") Long ticketId, @PathVariable(name = "commentId") Long commentId, @Valid @RequestBody CommentRequest request) {
+    public ResponseEntity<?> updateComment(@PathVariable(value = "ticketId") Long ticketId, @PathVariable(value = "commentId") Long commentId, @Valid @RequestBody CommentRequest request) {
         AppUser currentUser = SecurityUtils.getCurrentUser(userRepository);
         return ResponseEntity.ok(service.updateComment(ticketId, commentId, request, currentUser));
     }
 
     @DeleteMapping("/{ticketId}/comments/{commentId}")
-    public ResponseEntity<Void> deleteComment(@PathVariable(name = "ticketId") Long ticketId, @PathVariable(name = "commentId") Long commentId) {
+    public ResponseEntity<Void> deleteComment(@PathVariable(value = "ticketId") Long ticketId, @PathVariable(value = "commentId") Long commentId) {
         AppUser currentUser = SecurityUtils.getCurrentUser(userRepository);
         service.deleteComment(ticketId, commentId, currentUser);
         return ResponseEntity.noContent().build();
