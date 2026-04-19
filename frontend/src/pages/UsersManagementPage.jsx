@@ -185,8 +185,9 @@ export default function UsersManagementPage() {
                 minWidth: '200px'
               }}
             />
-            <button onClick={handleSearch} style={{ padding: '0.5rem 0.75rem', border: '1px solid #d1d5db', borderRadius: '0.375rem', backgroundColor: 'white', cursor: 'pointer' }}>
+            <button onClick={handleSearch} style={{ padding: '0.5rem 1rem', border: 'none', borderRadius: '0.375rem', backgroundColor: '#3b82f6', color: 'white', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <Search size={16} />
+              Search
             </button>
           </div>
           <select
@@ -209,7 +210,7 @@ export default function UsersManagementPage() {
             <option value="BLOCKED">BLOCKED</option>
             <option value="DEACTIVATED">DEACTIVATED</option>
           </select>
-          <button onClick={handleClearFilters} style={{ padding: '0.5rem 0.75rem', border: '1px solid #d1d5db', borderRadius: '0.375rem', backgroundColor: 'white', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+          <button onClick={handleClearFilters} style={{ padding: '0.5rem 1rem', border: 'none', borderRadius: '0.375rem', backgroundColor: '#6b7280', color: 'white', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             <X size={16} />
             Clear
           </button>
@@ -304,10 +305,12 @@ export default function UsersManagementPage() {
                         style={{
                           padding: '0.375rem 0.5rem',
                           borderRadius: '0.375rem',
-                          border: '1px solid #d1d5db',
-                          backgroundColor: 'white',
+                          border: '1px solid #3b82f6',
+                          backgroundColor: '#eff6ff',
                           cursor: 'pointer',
-                          fontSize: '0.875rem'
+                          fontSize: '0.875rem',
+                          fontWeight: '500',
+                          color: '#1e40af'
                         }}
                       >
                         <option value="USER">USER</option>
@@ -320,10 +323,12 @@ export default function UsersManagementPage() {
                         style={{
                           padding: '0.375rem 0.5rem',
                           borderRadius: '0.375rem',
-                          border: '1px solid #d1d5db',
-                          backgroundColor: 'white',
+                          border: '1px solid #8b5cf6',
+                          backgroundColor: '#f5f3ff',
                           cursor: 'pointer',
-                          fontSize: '0.875rem'
+                          fontSize: '0.875rem',
+                          fontWeight: '500',
+                          color: '#5b21b6'
                         }}
                       >
                         <option value="ACTIVE">ACTIVE</option>
@@ -335,9 +340,12 @@ export default function UsersManagementPage() {
                         style={{
                           padding: '0.375rem 0.5rem',
                           borderRadius: '0.375rem',
-                          border: '1px solid #d1d5db',
-                          backgroundColor: 'white',
-                          cursor: 'pointer'
+                          border: 'none',
+                          backgroundColor: '#10b981',
+                          color: 'white',
+                          cursor: 'pointer',
+                          display: 'flex',
+                          alignItems: 'center'
                         }}
                         title="View Details"
                       >
