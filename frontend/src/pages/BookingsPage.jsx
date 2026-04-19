@@ -35,6 +35,25 @@ export default function BookingsPage() {
     return { startTime: null, endTime: null };
   };
 
+  const getResourceBookingStatus = (resourceId) => {
+    const userBookings = bookings.filter(booking => 
+      booking.resource?.id === resourceId && 
+      booking.requestedBy?.email === user?.email &&
+      booking.status === 'APPROVED'
+    );
+    
+    if (userBookings.length > 0) {
+      const activeBooking = userBookings[0];
+      return {
+        isBooked: true,
+        booking: activeBooking,
+        bookedPeriod: `${new Date(activeBooking.startTime).toLocaleDateString()} ${new Date(activeBooking.startTime).toLocaleTimeString()} - ${new Date(activeBooking.endTime).toLocaleTimeString()}`
+      };
+    }
+    
+    return { isBooked: false, booking: null, bookedPeriod: null };
+  };
+
   const openBookingForm = (resource) => {
     setSelectedResource(resource);
     const availability = parseAvailabilityWindow(resource.availabilityWindow);
@@ -126,6 +145,18 @@ export default function BookingsPage() {
   };
 
   const cancel = async (id) => { await api(`/bookings/${id}/cancel`, { method: 'PATCH' }); load(); };
+
+  const cancelBooking = async (bookingId) => {
+    if (window.confirm('Are you sure you want to cancel this booking?')) {
+      try {
+        await api(`/bookings/${bookingId}/cancel`, { method: 'PATCH' });
+        load(); // Refresh bookings list
+      } catch (err) {
+        console.error('Error cancelling booking:', err);
+        alert('Failed to cancel booking. Please try again.');
+      }
+    }
+  };
 
   const getStatusBadge = (status) => {
     const styles = {
@@ -286,34 +317,68 @@ export default function BookingsPage() {
       </div>
 
       <div className="resources-grid">
-        {resources.map(resource => (
-          <div key={resource.id} className="resource-card">
-            <div className="resource-card-icon">
-              <Building2 size={32} />
-            </div>
-            <h3 className="resource-card-title">{resource.name}</h3>
-            <p className="resource-card-description">{resource.description || 'Available for booking'}</p>
-            {user?.role !== 'ADMIN' && (
-              <button className="resource-book-btn" onClick={() => openBookingForm(resource)}>
-                <Plus size={18} />
-                Make Booking
-              </button>
-            )}
-            {user?.role === 'ADMIN' && (
-              <div style={{ 
-                padding: '8px 16px', 
-                backgroundColor: '#f3f4f6', 
-                borderRadius: '6px', 
-                color: '#6b7280', 
-                fontSize: '14px',
-                textAlign: 'center',
-                border: '1px solid #d1d5db'
-              }}>
-                Admin View - Cannot Book
+        {resources.map(resource => {
+          const bookingStatus = getResourceBookingStatus(resource.id);
+          
+          return (
+            <div key={resource.id} className="resource-card">
+              <div className="resource-card-icon">
+                <Building2 size={32} />
               </div>
-            )}
-          </div>
-        ))}
+              <h3 className="resource-card-title">{resource.name}</h3>
+              <p className="resource-card-description">
+                {bookingStatus.isBooked ? (
+                  <>
+                    <span style={{ 
+                      backgroundColor: '#dc2626', 
+                      color: 'white', 
+                      padding: '4px 8px', 
+                      borderRadius: '4px', 
+                      fontSize: '12px',
+                      fontWeight: 'bold',
+                      display: 'inline-block',
+                      marginBottom: '8px'
+                    }}>
+                      BOOKED
+                    </span>
+                    <br />
+                    {bookingStatus.bookedPeriod}
+                  </>
+                ) : (
+                  'Available for booking'
+                )}
+              </p>
+              {user?.role !== 'ADMIN' && !bookingStatus.isBooked && (
+                <button className="resource-book-btn" onClick={() => openBookingForm(resource)}>
+                  <Plus size={18} />
+                  Make Booking
+                </button>
+              )}
+              {user?.role !== 'ADMIN' && bookingStatus.isBooked && (
+                <button 
+                  className="resource-book-btn" 
+                  style={{ backgroundColor: '#dc2626' }}
+                  onClick={() => cancelBooking(bookingStatus.booking.id)}
+                >
+                  Cancel Booking
+                </button>
+              )}
+              {user?.role === 'ADMIN' && (
+                <div style={{ 
+                  padding: '8px 16px', 
+                  backgroundColor: '#f3f4f6', 
+                  borderRadius: '6px', 
+                  color: '#6b7280', 
+                  fontSize: '14px',
+                  textAlign: 'center',
+                  border: '1px solid #d1d5db'
+                }}>
+                  Admin View - Cannot Book
+                </div>
+              )}
+            </div>
+          );
+        })}
       </div>
 
       {showBookingsList && (
