@@ -9,6 +9,12 @@ export default function AdminResourcesPage() {
   const [error, setError] = useState("");
   const [editingResource, setEditingResource] = useState(null);
   const [showForm, setShowForm] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({
+    name: "",
+    type: "",
+    startTime: "",
+    endTime: ""
+  });
   const [form, setForm] = useState({
     name: "",
     type: "",
@@ -76,18 +82,61 @@ export default function AdminResourcesPage() {
       status: "ACTIVE",
     });
     setEditingResource(null);
+    setFieldErrors({
+      name: "",
+      type: "",
+      startTime: "",
+      endTime: ""
+    });
+  };
+  
+  const validateName = (value) => {
+    const hasInvalidChars = /[^a-zA-Z0-9\s]/.test(value);
+    setFieldErrors(prev => ({
+      ...prev,
+      name: hasInvalidChars ? "Invalid characters detected. Only letters, numbers, and spaces allowed." : ""
+    }));
+  };
+  
+  const validateType = (value) => {
+    const hasInvalidChars = /[^a-zA-Z0-9\s]/.test(value);
+    setFieldErrors(prev => ({
+      ...prev,
+      type: hasInvalidChars ? "Invalid characters detected. Only letters, numbers, and spaces allowed." : ""
+    }));
+  };
+  
+  const validateDateTime = (startTime, endTime) => {
+    const now = new Date();
+    const start = new Date(startTime);
+    const end = new Date(endTime);
+    
+    setFieldErrors(prev => ({
+      ...prev,
+      startTime: start < now ? "Start time cannot be in the past." : "",
+      endTime: endTime && start >= end ? "End time must be after start time." : ""
+    }));
   };
   
   const editResource = (resource) => {
     setEditingResource(resource);
+    const startTime = resource.availabilityWindow?.split(' - ')[0] || "";
+    const endTime = resource.availabilityWindow?.split(' - ')[1] || "";
+    
     setForm({
       name: resource.name,
       type: resource.type,
       capacity: resource.capacity,
       location: resource.location,
-      startTime: resource.availabilityWindow?.split(' - ')[0] || "",
-      endTime: resource.availabilityWindow?.split(' - ')[1] || "",
+      startTime,
+      endTime,
       status: resource.status,
+    });
+    setFieldErrors({
+      name: "",
+      type: "",
+      startTime: "",
+      endTime: ""
     });
     setShowForm(true);
   };
@@ -285,8 +334,9 @@ export default function AdminResourcesPage() {
                     placeholder="e.g., Lecture Hall F1304"
                     value={form.name}
                     onChange={(e) => {
-                      const value = e.target.value.replace(/[^a-zA-Z0-9\s]/g, '');
+                      const value = e.target.value;
                       setForm({ ...form, name: value });
+                      validateName(value);
                     }}
                     required
                     style={{
@@ -299,6 +349,16 @@ export default function AdminResourcesPage() {
                       transition: "border-color 0.2s"
                     }}
                   />
+                  {fieldErrors.name && (
+                    <div style={{
+                      color: "#dc2626",
+                      fontSize: "0.8rem",
+                      marginTop: "0.25rem",
+                      fontWeight: "500"
+                    }}>
+                      {fieldErrors.name}
+                    </div>
+                  )}
                 </div>
                 
                 <div>
@@ -307,8 +367,9 @@ export default function AdminResourcesPage() {
                     placeholder="e.g., Classroom Lab204"
                     value={form.type}
                     onChange={(e) => {
-                      const value = e.target.value.replace(/[^a-zA-Z0-9\s]/g, '');
+                      const value = e.target.value;
                       setForm({ ...form, type: value });
+                      validateType(value);
                     }}
                     required
                     style={{
@@ -321,6 +382,16 @@ export default function AdminResourcesPage() {
                       transition: "border-color 0.2s"
                     }}
                   />
+                  {fieldErrors.type && (
+                    <div style={{
+                      color: "#dc2626",
+                      fontSize: "0.8rem",
+                      marginTop: "0.25rem",
+                      fontWeight: "500"
+                    }}>
+                      {fieldErrors.type}
+                    </div>
+                  )}
                 </div>
                 
                 <div>
@@ -369,7 +440,11 @@ export default function AdminResourcesPage() {
                     type="datetime-local"
                     value={form.startTime}
                     min={new Date(new Date().getTime() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16)}
-                    onChange={(e) => setForm({ ...form, startTime: e.target.value })}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      setForm({ ...form, startTime: value });
+                      validateDateTime(value, form.endTime);
+                    }}
                     required
                     style={{
                       width: "100%",
@@ -381,6 +456,16 @@ export default function AdminResourcesPage() {
                       transition: "border-color 0.2s"
                     }}
                   />
+                  {fieldErrors.startTime && (
+                    <div style={{
+                      color: "#dc2626",
+                      fontSize: "0.8rem",
+                      marginTop: "0.25rem",
+                      fontWeight: "500"
+                    }}>
+                      {fieldErrors.startTime}
+                    </div>
+                  )}
                 </div>
                 
                 <div>
@@ -388,8 +473,12 @@ export default function AdminResourcesPage() {
                   <input
                     type="datetime-local"
                     value={form.endTime}
-                    min={form.startTime || new Date().toISOString().slice(0, 16)}
-                    onChange={(e) => setForm({ ...form, endTime: e.target.value })}
+                    min={form.startTime || new Date(new Date().getTime() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16)}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      setForm({ ...form, endTime: value });
+                      validateDateTime(form.startTime, value);
+                    }}
                     required
                     style={{
                       width: "100%",
@@ -401,6 +490,16 @@ export default function AdminResourcesPage() {
                       transition: "border-color 0.2s"
                     }}
                   />
+                  {fieldErrors.endTime && (
+                    <div style={{
+                      color: "#dc2626",
+                      fontSize: "0.8rem",
+                      marginTop: "0.25rem",
+                      fontWeight: "500"
+                    }}>
+                      {fieldErrors.endTime}
+                    </div>
+                  )}
                 </div>
                 
                 {editingResource && (
