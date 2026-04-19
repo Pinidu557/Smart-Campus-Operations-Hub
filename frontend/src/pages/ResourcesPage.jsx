@@ -212,23 +212,23 @@ export default function ResourcesPage() {
               borderRadius: "0 20px 0 100px"
             }} />
             
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "start", marginBottom: "1.5rem", position: "relative", zIndex: "1" }}>
-              <div style={{ flex: 1 }}>
-                <h3 style={{ 
-                  margin: 0, 
-                  color: "#1f2937", 
-                  fontSize: "1.5rem", 
-                  fontWeight: "700",
-                  lineHeight: "1.3"
-                }}>{r.name}</h3>
-              </div>
+            <div style={{ marginBottom: "1.5rem", position: "relative", zIndex: "1" }}>
+              <h3 style={{ 
+                margin: "0 0 0.5rem 0", 
+                color: "#1f2937", 
+                fontSize: "1.25rem", 
+                fontWeight: "700",
+                lineHeight: "1.3"
+              }}>{r.name}</h3>
               <span style={{
-                padding: "0.5rem 1rem",
-                borderRadius: "25px",
-                fontSize: "0.8rem",
+                display: "inline-block",
+                padding: "0.4rem 0.8rem",
+                borderRadius: "20px",
+                fontSize: "0.7rem",
                 fontWeight: "700",
                 textTransform: "uppercase",
-                letterSpacing: "0.5px",
+                letterSpacing: "0.3px",
+                whiteSpace: "nowrap",
                 background: r.status === "ACTIVE" 
                   ? "linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%)" 
                   : "linear-gradient(135deg, #fee2e2 0%, #fecaca 100%)",
@@ -237,7 +237,7 @@ export default function ResourcesPage() {
                   ? "0 2px 8px rgba(5, 150, 105, 0.2)" 
                   : "0 2px 8px rgba(220, 38, 38, 0.2)"
               }}>
-                {r.status}
+                {r.status === "OUT_OF_SERVICE" ? "OUT OF SERVICE" : r.status}
               </span>
             </div>
             
