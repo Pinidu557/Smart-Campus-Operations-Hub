@@ -1776,8 +1776,36 @@ textarea {
 
 .tickets-header-content {
   display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.tickets-header-left {
+  display: flex;
   flex-direction: column;
   gap: 0.5rem;
+}
+
+.tickets-create-btn {
+  background: #059669;
+  color: white;
+  border: none;
+  padding: 1rem 1.5rem;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.tickets-create-btn:hover {
+  background: #047857;
+  /* transform: translateY(-2px); */
+  /* box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3); */
 }
 
 .tickets-title {
@@ -1808,6 +1836,7 @@ textarea {
 
 .tickets-form-section {
   height: fit-content;
+  margin-bottom: 2rem;
 }
 
 .tickets-form-card {
@@ -1820,6 +1849,13 @@ textarea {
   gap: 1.5rem;
 }
 
+.tickets-form-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
 .tickets-form-title {
   font-size: 1.5rem;
   font-weight: 600;
@@ -1828,6 +1864,24 @@ textarea {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+}
+
+.tickets-form-close-btn {
+  background: #f3f4f6;
+  color: #6b7280;
+  border: none;
+  padding: 0.5rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tickets-form-close-btn:hover {
+  background: #e5e7eb;
+  color: #374151;
 }
 
 .tickets-form-icon {

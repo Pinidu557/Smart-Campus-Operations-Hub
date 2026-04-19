@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { AppContext } from '../App';
 import { api } from '../api';
-import { AlertCircle, Clock, User, FileText, Image as ImageIcon, MessageSquare, Check, X, Trash2, ChevronDown, ChevronUp } from 'lucide-react';
+import { AlertCircle, Clock, User, FileText, Image as ImageIcon, MessageSquare, Check, X, Trash2, ChevronDown, ChevronUp, Plus } from 'lucide-react';
 
 const emptyForm = { resourceId: '', category: '', description: '', priority: 'MEDIUM', preferredContact: '', imageAttachments: [] };
 
@@ -29,6 +29,7 @@ export default function TicketsPage() {
   const [newComments, setNewComments] = useState({});
   const [rejectionReason, setRejectionReason] = useState('');
   const [expandedTickets, setExpandedTickets] = useState({});
+  const [showForm, setShowForm] = useState(false);
 
   useEffect(() => { load(); }, []);
   const load = async () => {
@@ -144,21 +145,39 @@ export default function TicketsPage() {
     <div className="tickets-page">
       <div className="tickets-header">
         <div className="tickets-header-content">
-          <h1 className="tickets-title">
-            {/* <AlertCircle size={32} className="tickets-title-icon" /> */}
-            Incident Tickets
-          </h1>
-          <p className="tickets-subtitle">Create and manage maintenance tickets</p>
+          <div className="tickets-header-left">
+            <h1 className="tickets-title">
+              {/* <AlertCircle size={32} className="tickets-title-icon" /> */}
+              Incident Tickets
+            </h1>
+            <p className="tickets-subtitle">Create and manage maintenance tickets</p>
+          </div>
+          <button 
+            className="tickets-create-btn"
+            onClick={() => setShowForm(true)}
+          >
+            {/* <FileText size={18} style={{ marginRight: '8px' }} /> */}
+            Contact Student Support
+          </button>
         </div>
       </div>
 
-      <div className="tickets-grid">
+      {showForm && (
         <div className="tickets-form-section">
           <form className="tickets-form-card" onSubmit={createTicket}>
-            <h3 className="tickets-form-title">
-              {/* <FileText size={20} className="tickets-form-icon" /> */}
-              Create New Ticket
-            </h3>
+            <div className="tickets-form-header">
+              <h3 className="tickets-form-title">
+                {/* <FileText size={20} className="tickets-form-icon" /> */}
+                Create New Ticket
+              </h3>
+              <button 
+                type="button" 
+                className="tickets-form-close-btn"
+                onClick={() => setShowForm(false)}
+              >
+                <X size={20} />
+              </button>
+            </div>
             
             <div className="form-group">
               <label className="form-label">Resource *</label>
@@ -247,8 +266,9 @@ export default function TicketsPage() {
             </button>
           </form>
         </div>
+      )}
 
-        <div className="tickets-list-section">
+      <div className="tickets-list-section">
           <div className="tickets-list-card">
             <h3 className="tickets-list-title">
               <FileText size={20} className="tickets-list-icon" />
@@ -411,7 +431,6 @@ export default function TicketsPage() {
             )}
           </div>
         </div>
-      </div>
     </div>
   );
 }
