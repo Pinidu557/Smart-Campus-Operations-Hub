@@ -8,6 +8,7 @@ import AdminResourcesPage from './pages/AdminResourcesPage';
 import BookingsPage from './pages/BookingsPage';
 import TicketsPage from './pages/TicketsPage';
 import NotificationsPage from './pages/NotificationsPage';
+import NotificationPreferencesPage from './pages/NotificationPreferencesPage';
 import UsersManagementPage from './pages/UsersManagementPage';
 import StudentHomePage from './pages/StudentHomePage';
 import StudentAboutUsPage from './pages/StudentAboutUsPage';
@@ -93,6 +94,7 @@ export default function App() {
             <NavLink to="/bookings" className={({ isActive }) => isActive ? "active" : ""}>Bookings</NavLink>
             <NavLink to="/tickets" className={({ isActive }) => isActive ? "active" : ""}>Tickets</NavLink>
             <NavLink to="/notifications" className={({ isActive }) => isActive ? "active" : ""}>Notifications</NavLink>
+            <NavLink to="/notification-preferences" className={({ isActive }) => isActive ? "active" : ""}>Preferences</NavLink>
             {user.role === 'ADMIN' && (
               <NavLink to="/users" className={({ isActive }) => isActive ? "active" : ""}>Users</NavLink>
             )}
@@ -133,6 +135,11 @@ export default function App() {
               <Route path="/notifications" element={
                 <ProtectedRoute>
                   <NotificationsPage />
+                </ProtectedRoute>
+              } />
+              <Route path="/notification-preferences" element={
+                <ProtectedRoute>
+                  <NotificationPreferencesPage />
                 </ProtectedRoute>
               } />
               <Route path="/users" element={

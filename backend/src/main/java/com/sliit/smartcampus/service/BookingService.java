@@ -70,7 +70,7 @@ public class BookingService {
         if (request.reason() != null && !request.reason().isEmpty()) {
             notificationMessage += ". Reason: " + request.reason();
         }
-        notificationService.notify(saved.getRequestedBy(), notificationMessage);
+        notificationService.notify(saved.getRequestedBy(), notificationMessage, NotificationService.NotificationType.BOOKING);
         return saved;
     }
 
