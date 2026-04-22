@@ -1,16 +1,54 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { AppContext } from '../App';
 import { getNotifications, markNotificationAsRead } from '../api';
-import { Bell, BellRing, Check, CheckCircle2, Circle } from 'lucide-react';
+import { getNotificationPreferences, updateNotificationPreferences } from '../notificationPreferencesApi';
+import { Bell, BellRing, Check, CheckCircle2, Circle, Calendar, AlertCircle, MessageSquare, Settings } from 'lucide-react';
 
 export default function NotificationsPage() {
   const { user } = useContext(AppContext);
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [preferences, setPreferences] = useState({
+    bookingEnabled: true,
+    ticketStatusEnabled: true,
+    commentEnabled: true
+  });
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState({ type: '', text: '' });
 
   useEffect(() => {
     loadNotifications();
+    loadPreferences();
   }, []);
+
+  const loadPreferences = async () => {
+    if (!user) return;
+    try {
+      const data = await getNotificationPreferences();
+      setPreferences({
+        bookingEnabled: data.bookingEnabled,
+        ticketStatusEnabled: data.ticketStatusEnabled,
+        commentEnabled: data.commentEnabled
+      });
+    } catch (error) {
+      console.error('Failed to load preferences:', error);
+    }
+  };
+
+  const handleSavePreferences = async () => {
+    setSaving(true);
+    setMessage({ type: '', text: '' });
+    try {
+      await updateNotificationPreferences(preferences);
+      setMessage({ type: 'success', text: 'Preferences saved successfully' });
+      setTimeout(() => setMessage({ type: '', text: '' }), 3000);
+    } catch (error) {
+      console.error('Failed to save preferences:', error);
+      setMessage({ type: 'error', text: 'Failed to save preferences' });
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const loadNotifications = async () => {
     setLoading(true);
@@ -58,6 +96,50 @@ export default function NotificationsPage() {
 
   const unreadCount = notifications.filter(n => !n.read).length;
 
+  const Toggle = ({ enabled, onChange, label, icon: Icon, description }) => (
+    <div style={{
+      display: 'flex',
+      alignItems: 'flex-start',
+      gap: '1rem',
+      padding: '0.75rem',
+      borderBottom: '1px solid #e5e7eb'
+    }}>
+      <div style={{ flexShrink: 0 }}>
+        <button
+          onClick={() => onChange(!enabled)}
+          style={{
+            width: '44px',
+            height: '22px',
+            borderRadius: '11px',
+            backgroundColor: enabled ? '#10b981' : '#d1d5db',
+            border: 'none',
+            cursor: 'pointer',
+            position: 'relative',
+            transition: 'background-color 0.2s'
+          }}
+        >
+          <div style={{
+            width: '18px',
+            height: '18px',
+            borderRadius: '50%',
+            backgroundColor: 'white',
+            position: 'absolute',
+            top: '2px',
+            left: enabled ? '24px' : '2px',
+            transition: 'left 0.2s'
+          }} />
+        </button>
+      </div>
+      <div style={{ flex: 1 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.25rem' }}>
+          <Icon size={18} style={{ color: enabled ? '#10b981' : '#6b7280' }} />
+          <span style={{ fontWeight: '600', fontSize: '0.9rem' }}>{label}</span>
+        </div>
+        <p style={{ color: '#6b7280', fontSize: '0.8rem', margin: 0 }}>{description}</p>
+      </div>
+    </div>
+  );
+
   return (
     <div>
       <div className="page-header">
@@ -77,6 +159,88 @@ export default function NotificationsPage() {
               Mark all as read
             </button>
           )}
+        </div>
+      </div>
+
+      <div className="card" style={{ marginBottom: '1rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <Settings size={20} />
+            <h3 style={{ margin: 0, fontSize: '1rem' }}>Notification Preferences</h3>
+          </div>
+        </div>
+
+        {message.text && (
+          <div style={{
+            marginBottom: '0.75rem',
+            padding: '0.5rem 0.75rem',
+            borderRadius: '0.375rem',
+            border: `1px solid ${message.type === 'success' ? '#10b981' : '#ef4444'}`,
+            backgroundColor: message.type === 'success' ? '#f0fdf4' : '#fef2f2',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.5rem',
+            fontSize: '0.875rem'
+          }}>
+            {message.type === 'success' ? (
+              <CheckCircle2 size={16} style={{ color: '#10b981' }} />
+            ) : (
+              <AlertCircle size={16} style={{ color: '#ef4444' }} />
+            )}
+            <span style={{ color: message.type === 'success' ? '#10b981' : '#ef4444' }}>{message.text}</span>
+          </div>
+        )}
+
+        <div style={{ display: 'flex', flexDirection: 'column' }}>
+          <Toggle
+            enabled={preferences.bookingEnabled}
+            onChange={(value) => setPreferences({ ...preferences, bookingEnabled: value })}
+            label="Booking Updates"
+            icon={Calendar}
+            description="Receive notifications for booking approval/rejection"
+          />
+          <Toggle
+            enabled={preferences.ticketStatusEnabled}
+            onChange={(value) => setPreferences({ ...preferences, ticketStatusEnabled: value })}
+            label="Ticket Status Updates"
+            icon={AlertCircle}
+            description="Receive notifications when ticket status changes"
+          />
+          <Toggle
+            enabled={preferences.commentEnabled}
+            onChange={(value) => setPreferences({ ...preferences, commentEnabled: value })}
+            label="Comment Notifications"
+            icon={MessageSquare}
+            description="Receive notifications for new comments on tickets"
+          />
+        </div>
+
+        <div style={{ 
+          marginTop: '0.75rem',
+          paddingTop: '0.75rem',
+          borderTop: '1px solid #e5e7eb',
+          display: 'flex',
+          justifyContent: 'flex-end'
+        }}>
+          <button
+            onClick={handleSavePreferences}
+            disabled={saving}
+            style={{
+              padding: '0.375rem 0.75rem',
+              border: 'none',
+              borderRadius: '0.375rem',
+              backgroundColor: '#3b82f6',
+              color: 'white',
+              cursor: saving ? 'not-allowed' : 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.5rem',
+              fontSize: '0.875rem',
+              opacity: saving ? 0.6 : 1
+            }}
+          >
+            {saving ? 'Saving...' : 'Save Preferences'}
+          </button>
         </div>
       </div>
 
