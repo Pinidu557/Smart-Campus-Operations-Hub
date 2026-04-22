@@ -45,6 +45,7 @@ create table if not exists ticket (
   priority varchar(50),
   preferred_contact varchar(255),
   status varchar(50),
+  created_at timestamp,
   resolution_notes varchar(255),
   image_attachment1 text,
   image_attachment2 text,
@@ -88,6 +89,22 @@ create table if not exists contact (
 -- ALTER TABLE ticket ADD COLUMN image_attachment2 varchar(500);
 -- ALTER TABLE ticket ADD COLUMN image_attachment3 varchar(500);
 
+-- Migration: Add created_at column for ticket submitted date
+SET @ticket_created_at_exists := (
+  SELECT COUNT(*)
+  FROM information_schema.columns
+  WHERE table_schema = DATABASE()
+    AND table_name = 'ticket'
+    AND column_name = 'created_at'
+);
+SET @ticket_created_at_ddl := IF(
+  @ticket_created_at_exists = 0,
+  'ALTER TABLE ticket ADD COLUMN created_at timestamp',
+  'SELECT 1'
+);
+PREPARE ticket_created_at_stmt FROM @ticket_created_at_ddl;
+EXECUTE ticket_created_at_stmt;
+DEALLOCATE PREPARE ticket_created_at_stmt;
 -- Migration: Add notification columns
 -- Note: Run these commands manually if columns don't exist:
 -- ALTER TABLE notification ADD COLUMN type varchar(50);

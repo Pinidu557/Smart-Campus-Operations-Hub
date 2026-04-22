@@ -46,6 +46,7 @@ public class TicketService {
         ticket.setPriority(request.priority());
         ticket.setPreferredContact(request.preferredContact());
         ticket.setStatus(TicketStatus.OPEN);
+        ticket.setCreatedAt(LocalDateTime.now());
         ticket.setImageAttachment1(request.imageAttachment1());
         ticket.setImageAttachment2(request.imageAttachment2());
         ticket.setImageAttachment3(request.imageAttachment3());

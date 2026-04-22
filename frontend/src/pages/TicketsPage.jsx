@@ -64,6 +64,7 @@ export default function TicketsPage() {
   const [resolutionNotes, setResolutionNotes] = useState({});
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [searchTerm, setSearchTerm] = useState("");
+  const [selectedAdminTicketId, setSelectedAdminTicketId] = useState(null);
 
   const statusFilteredTickets =
     statusFilter === "ALL"
@@ -91,6 +92,28 @@ export default function TicketsPage() {
 
     return searchableText.includes(query);
   });
+
+  const selectedAdminTicket = selectedAdminTicketId
+    ? tickets.find((ticket) => ticket.id === selectedAdminTicketId)
+    : null;
+
+  const formatSubmittedDate = (dateValue) => {
+    if (!dateValue) return "N/A";
+    const date = new Date(dateValue);
+    if (Number.isNaN(date.getTime())) return "N/A";
+    return date.toLocaleString();
+  };
+
+  const formatCompactDate = (dateValue) => {
+    if (!dateValue) return "N/A";
+    const date = new Date(dateValue);
+    if (Number.isNaN(date.getTime())) return "N/A";
+    return date.toLocaleDateString(undefined, {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    });
+  };
 
   useEffect(() => {
     setTickets([]);
@@ -341,6 +364,376 @@ export default function TicketsPage() {
   const toggleTicketExpansion = (ticketId) => {
     setExpandedTickets((prev) => ({ ...prev, [ticketId]: !prev[ticketId] }));
   };
+
+  const openAdminTicketModal = (ticketId) => {
+    setSelectedAdminTicketId(ticketId);
+  };
+
+  const closeAdminTicketModal = () => {
+    setSelectedAdminTicketId(null);
+  };
+
+  const renderTicketDetails = (t) => (
+    <div className="ticket-details">
+      <section className="ticket-section">
+        <h4 className="ticket-section-title">Issue Summary</h4>
+        <p className="ticket-description">{t.description}</p>
+      </section>
+
+      {user.role === "ADMIN" && (
+        <section className="ticket-section">
+          <div className="ticket-admin-panel">
+            <div className="ticket-admin-panel-title">
+              Student and Ticket Details
+            </div>
+            <div className="ticket-admin-grid">
+              <div className="ticket-admin-field">
+                <span className="ticket-admin-label">Student Name</span>
+                <span className="ticket-admin-value">
+                  {t.createdBy?.fullName || "Unknown"}
+                </span>
+              </div>
+              <div className="ticket-admin-field">
+                <span className="ticket-admin-label">Student Email</span>
+                <span className="ticket-admin-value">
+                  {t.createdBy?.email || "Not provided"}
+                </span>
+              </div>
+              <div className="ticket-admin-field">
+                <span className="ticket-admin-label">Preferred Contact</span>
+                <span className="ticket-admin-value">
+                  {t.preferredContact || "Not provided"}
+                </span>
+              </div>
+              <div className="ticket-admin-field">
+                <span className="ticket-admin-label">Resource</span>
+                <span className="ticket-admin-value">
+                  {t.resource?.name || "Not specified"}
+                </span>
+              </div>
+              <div className="ticket-admin-field">
+                <span className="ticket-admin-label">Category</span>
+                <span className="ticket-admin-value">
+                  {t.category || "Not specified"}
+                </span>
+              </div>
+              <div className="ticket-admin-field">
+                <span className="ticket-admin-label">Ticket ID</span>
+                <span className="ticket-admin-value">#{t.id}</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section className="ticket-section">
+        <h4 className="ticket-section-title">Workflow Details</h4>
+        <div className="ticket-key-details">
+          <div className="ticket-info-chip">
+            <Clock size={16} className="ticket-info-icon" />
+            <div className="ticket-info-content">
+              <span className="ticket-info-label">Submitted</span>
+              <span className="ticket-info-value">
+                {formatSubmittedDate(t.createdAt)}
+              </span>
+            </div>
+          </div>
+          <div
+            className={`ticket-info-chip ${t.assignedTo ? "ticket-info-chip-assigned" : "ticket-info-chip-unassigned"}`}
+          >
+            <User size={16} className="ticket-info-icon" />
+            <div className="ticket-info-content">
+              <span className="ticket-info-label">Assigned Technician</span>
+              <span className="ticket-info-value">
+                {t.assignedTo?.fullName || "Not assigned yet"}
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {t.resolutionNotes && (
+        <section className="ticket-section">
+          <h4 className="ticket-section-title">Resolution</h4>
+          <div className="ticket-resolution">
+            <strong>Resolution Notes:</strong> {t.resolutionNotes}
+          </div>
+        </section>
+      )}
+
+      {(t.imageAttachment1 || t.imageAttachment2 || t.imageAttachment3) && (
+        <section className="ticket-section">
+          <h4 className="ticket-section-title">Attachments</h4>
+          <div className="ticket-attachments">
+            <div className="ticket-attachments-grid">
+              {t.imageAttachment1 && (
+                <img
+                  src={t.imageAttachment1}
+                  alt="Attachment 1"
+                  className="ticket-attachment-img"
+                />
+              )}
+              {t.imageAttachment2 && (
+                <img
+                  src={t.imageAttachment2}
+                  alt="Attachment 2"
+                  className="ticket-attachment-img"
+                />
+              )}
+              {t.imageAttachment3 && (
+                <img
+                  src={t.imageAttachment3}
+                  alt="Attachment 3"
+                  className="ticket-attachment-img"
+                />
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section className="ticket-section">
+        <h4 className="ticket-section-title">Actions</h4>
+        <div className="ticket-actions">
+          {user.role === "TECHNICIAN" && !t.assignedTo && (
+            <button
+              className="ticket-action-btn assign"
+              onClick={() => assignSelf(t.id)}
+            >
+              <User size={16} />
+              Assign to me
+            </button>
+          )}
+          {user.role === "ADMIN" && (
+            <div className="ticket-action-dropdown">
+              <select
+                className="ticket-action-select"
+                value={selectedActions[t.id] || ""}
+                onChange={(e) => {
+                  const action = e.target.value;
+                  setSelectedActions((prev) => ({
+                    ...prev,
+                    [t.id]: action,
+                  }));
+                }}
+              >
+                <option value="">Select Action</option>
+                <option value="IN_PROGRESS">In Progress</option>
+                <option value="RESOLVED">Resolve</option>
+                <option value="CLOSED">Close</option>
+                <option value="REJECTED">Reject</option>
+              </select>
+              {selectedActions[t.id] === "IN_PROGRESS" && (
+                <>
+                  <select
+                    className="ticket-action-select"
+                    value={selectedTechnicians[t.id] || ""}
+                    onChange={(e) => {
+                      setSelectedTechnicians((prev) => ({
+                        ...prev,
+                        [t.id]: e.target.value,
+                      }));
+                    }}
+                  >
+                    <option value="">Select Technician</option>
+                    {technicians.map((tech) => (
+                      <option key={tech.id} value={tech.id}>
+                        {tech.fullName}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    className="ticket-rejection-input"
+                    placeholder="Resolution notes (optional)"
+                    value={resolutionNotes[t.id] || ""}
+                    onChange={(e) =>
+                      setResolutionNotes((prev) => ({
+                        ...prev,
+                        [t.id]: e.target.value,
+                      }))
+                    }
+                  />
+                  <button
+                    className="ticket-action-btn submit-reject"
+                    onClick={() => {
+                      if (selectedTechnicians[t.id]) {
+                        assignTechnician(
+                          t.id,
+                          selectedTechnicians[t.id],
+                          resolutionNotes[t.id],
+                        );
+                        setSelectedActions((prev) => ({
+                          ...prev,
+                          [t.id]: "",
+                        }));
+                        setSelectedTechnicians((prev) => ({
+                          ...prev,
+                          [t.id]: "",
+                        }));
+                        setResolutionNotes((prev) => ({
+                          ...prev,
+                          [t.id]: "",
+                        }));
+                      } else {
+                        alert("Please select a technician");
+                      }
+                    }}
+                  >
+                    Submit
+                  </button>
+                </>
+              )}
+              {selectedActions[t.id] === "RESOLVED" && (
+                <button
+                  className="ticket-action-btn submit-reject"
+                  onClick={() => {
+                    updateStatus(t.id, "RESOLVED");
+                    setSelectedActions((prev) => ({
+                      ...prev,
+                      [t.id]: "",
+                    }));
+                  }}
+                >
+                  Submit
+                </button>
+              )}
+              {selectedActions[t.id] === "CLOSED" && (
+                <button
+                  className="ticket-action-btn submit-reject"
+                  onClick={() => {
+                    updateStatus(t.id, "CLOSED");
+                    setSelectedActions((prev) => ({
+                      ...prev,
+                      [t.id]: "",
+                    }));
+                  }}
+                >
+                  Submit
+                </button>
+              )}
+              {selectedActions[t.id] === "REJECTED" && (
+                <>
+                  <input
+                    className="ticket-rejection-input"
+                    placeholder="Rejection reason (required)"
+                    value={rejectionReason}
+                    onChange={(e) => setRejectionReason(e.target.value)}
+                  />
+                  <button
+                    className="ticket-action-btn submit-reject"
+                    onClick={() => {
+                      if (rejectionReason.trim()) {
+                        updateStatus(t.id, "REJECTED");
+                        setSelectedActions((prev) => ({
+                          ...prev,
+                          [t.id]: "",
+                        }));
+                        setRejectionReason("");
+                      } else {
+                        alert("Please enter a rejection reason");
+                      }
+                    }}
+                  >
+                    Submit
+                  </button>
+                </>
+              )}
+            </div>
+          )}
+          {user.role === "TECHNICIAN" && t.assignedTo && (
+            <>
+              <button
+                className="ticket-action-btn progress"
+                onClick={() => updateStatus(t.id, "IN_PROGRESS")}
+              >
+                In Progress
+              </button>
+              <button
+                className="ticket-action-btn resolve"
+                onClick={() => updateStatus(t.id, "RESOLVED")}
+              >
+                <Check size={16} />
+                Resolve
+              </button>
+              <button
+                className="ticket-action-btn close"
+                onClick={() => updateStatus(t.id, "CLOSED")}
+              >
+                Close
+              </button>
+            </>
+          )}
+        </div>
+      </section>
+
+      <section className="ticket-section">
+        <h4 className="ticket-section-title">
+          <MessageSquare size={16} style={{ marginRight: "8px" }} />
+          Comments
+        </h4>
+        <div className="ticket-comments">
+          <div className="ticket-comment-input">
+            <input
+              className="ticket-comment-field"
+              placeholder="Add a comment..."
+              value={newComments[t.id] || ""}
+              onChange={(e) =>
+                setNewComments((prev) => ({
+                  ...prev,
+                  [t.id]: e.target.value,
+                }))
+              }
+            />
+            <button
+              className="ticket-comment-btn"
+              onClick={() => addComment(t.id)}
+            >
+              Add
+            </button>
+          </div>
+          <div className="ticket-comments-list">
+            {comments[t.id]?.map((c) => (
+              <div key={c.id} className="ticket-comment">
+                <div className="ticket-comment-header">
+                  <User size={16} className="ticket-comment-icon" />
+                  <span className="ticket-comment-author">
+                    {c.author?.role === "ADMIN" ? "Admin" : c.author?.fullName}
+                  </span>
+                </div>
+                <p className="ticket-comment-content">{c.content}</p>
+                {(c.author?.id === user.id || user.role === "ADMIN") && (
+                  <div className="ticket-comment-actions">
+                    {c.author?.id === user.id && (
+                      <>
+                        <button
+                          className="ticket-comment-action-btn"
+                          onClick={() =>
+                            updateComment(
+                              t.id,
+                              c.id,
+                              prompt("Edit comment:", c.content),
+                            )
+                          }
+                        >
+                          Edit
+                        </button>
+                        <button
+                          className="ticket-comment-action-btn delete"
+                          onClick={() => deleteComment(t.id, c.id)}
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    </div>
+  );
 
   return (
     <div className="tickets-page">
@@ -895,50 +1288,94 @@ export default function TicketsPage() {
                 >
                   <div
                     className="ticket-header"
-                    onClick={() => toggleTicketExpansion(t.id)}
+                    onClick={() => {
+                      if (user.role === "ADMIN") {
+                        openAdminTicketModal(t.id);
+                      } else {
+                        toggleTicketExpansion(t.id);
+                      }
+                    }}
                   >
                     <div className="ticket-header-left">
-                      <span className="ticket-title">{t.title}</span>
-                      {/* <span className="ticket-category">{t.category}</span> */}
+                      <div className="ticket-title-row">
+                        <span className="ticket-title">{t.title}</span>
+                        <span className="ticket-id-pill">#{t.id}</span>
+                      </div>
+                      <div className="ticket-header-meta-row">
+                        <span className="ticket-header-meta-item">
+                          {t.category || "General"}
+                        </span>
+                        <span className="ticket-header-meta-separator">•</span>
+                        <span className="ticket-header-meta-item">
+                          Submitted {formatCompactDate(t.createdAt)}
+                        </span>
+                        <span className="ticket-header-meta-separator">•</span>
+                        <span
+                          className={`ticket-header-assignee ${t.assignedTo ? "assigned" : "unassigned"}`}
+                        >
+                          {t.assignedTo
+                            ? `Assigned to ${t.assignedTo.fullName}`
+                            : "Unassigned"}
+                        </span>
+                      </div>
+                      <div className="ticket-summary-row">
+                        <span className="ticket-summary-chip">
+                          Resource: {t.resource?.name || "Not specified"}
+                        </span>
+                        {user.role === "ADMIN" && (
+                          <span className="ticket-summary-chip">
+                            Student: {t.createdBy?.fullName || "Unknown"}
+                          </span>
+                        )}
+                      </div>
+                      <p className="ticket-preview-text">{t.description}</p>
                     </div>
                     <div className="ticket-header-right">
-                      <span
-                        className="ticket-status-badge"
-                        style={{ backgroundColor: statusColors[t.status] }}
-                      >
-                        {t.status}
-                      </span>
-                      <span
-                        className="ticket-priority-badge"
-                        style={{ backgroundColor: priorityColors[t.priority] }}
-                      >
-                        {t.priority}
-                      </span>
-                      {t.createdBy?.id === user.id && t.status === "OPEN" && (
-                        <>
-                          <Edit
-                            size={18}
-                            className="ticket-edit-icon"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              openEditForm(t);
-                            }}
-                          />
-                          <Trash2
-                            size={18}
-                            className="ticket-delete-icon"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              deleteTicket(t.id);
-                            }}
-                          />
-                        </>
-                      )}
-                      {expandedTickets[t.id] ? (
-                        <ChevronUp size={20} />
-                      ) : (
-                        <ChevronDown size={20} />
-                      )}
+                      <div className="ticket-badge-group">
+                        <span
+                          className="ticket-status-badge"
+                          style={{ backgroundColor: statusColors[t.status] }}
+                        >
+                          {t.status}
+                        </span>
+                        <span
+                          className="ticket-priority-badge"
+                          style={{
+                            backgroundColor: priorityColors[t.priority],
+                          }}
+                        >
+                          {t.priority}
+                        </span>
+                      </div>
+                      <div className="ticket-header-tools">
+                        {t.createdBy?.id === user.id && t.status === "OPEN" && (
+                          <>
+                            <Edit
+                              size={18}
+                              className="ticket-edit-icon"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                openEditForm(t);
+                              }}
+                            />
+                            <Trash2
+                              size={18}
+                              className="ticket-delete-icon"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                deleteTicket(t.id);
+                              }}
+                            />
+                          </>
+                        )}
+                        <span className="ticket-expand-icon">
+                          {expandedTickets[t.id] ? (
+                            <ChevronUp size={20} />
+                          ) : (
+                            <ChevronDown size={20} />
+                          )}
+                        </span>
+                      </div>
                     </div>
                   </div>
 
@@ -946,46 +1383,86 @@ export default function TicketsPage() {
                     <div className="ticket-details">
                       <p className="ticket-description">{t.description}</p>
 
-                      <div className="ticket-meta">
-                        {user.role === "ADMIN" && (
-                          <>
-                            <div className="ticket-meta-item">
-                              <User size={16} className="ticket-meta-icon" />
-                              <span>
-                                Student: {t.createdBy?.fullName || "Unknown"}
+                      {user.role === "ADMIN" && (
+                        <div className="ticket-admin-panel">
+                          <div className="ticket-admin-panel-title">
+                            Student and Ticket Details
+                          </div>
+                          <div className="ticket-admin-grid">
+                            <div className="ticket-admin-field">
+                              <span className="ticket-admin-label">
+                                Student Name
+                              </span>
+                              <span className="ticket-admin-value">
+                                {t.createdBy?.fullName || "Unknown"}
                               </span>
                             </div>
-                            <div className="ticket-meta-item">
-                              <User size={16} className="ticket-meta-icon" />
-                              <span>
-                                Email: {t.preferredContact || "Not provided"}
+                            <div className="ticket-admin-field">
+                              <span className="ticket-admin-label">
+                                Student Email
+                              </span>
+                              <span className="ticket-admin-value">
+                                {t.createdBy?.email || "Not provided"}
                               </span>
                             </div>
-                            <div className="ticket-meta-item">
-                              <FileText
-                                size={16}
-                                className="ticket-meta-icon"
-                              />
-                              <span>
-                                Resource: {t.resource?.name || "Not specified"}
+                            <div className="ticket-admin-field">
+                              <span className="ticket-admin-label">
+                                Preferred Contact
+                              </span>
+                              <span className="ticket-admin-value">
+                                {t.preferredContact || "Not provided"}
                               </span>
                             </div>
-                            <div className="ticket-meta-item">
-                              <FileText
-                                size={16}
-                                className="ticket-meta-icon"
-                              />
-                              <span>
-                                Category: {t.category || "Not specified"}
+                            <div className="ticket-admin-field">
+                              <span className="ticket-admin-label">
+                                Resource
+                              </span>
+                              <span className="ticket-admin-value">
+                                {t.resource?.name || "Not specified"}
                               </span>
                             </div>
-                          </>
-                        )}
-                        <div className="ticket-meta-item">
-                          <User size={16} className="ticket-meta-icon" />
-                          <span>
-                            Assigned: {t.assignedTo?.fullName || "Not assigned"}
-                          </span>
+                            <div className="ticket-admin-field">
+                              <span className="ticket-admin-label">
+                                Category
+                              </span>
+                              <span className="ticket-admin-value">
+                                {t.category || "Not specified"}
+                              </span>
+                            </div>
+                            <div className="ticket-admin-field">
+                              <span className="ticket-admin-label">
+                                Ticket ID
+                              </span>
+                              <span className="ticket-admin-value">
+                                #{t.id}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="ticket-key-details">
+                        <div className="ticket-info-chip">
+                          <Clock size={16} className="ticket-info-icon" />
+                          <div className="ticket-info-content">
+                            <span className="ticket-info-label">Submitted</span>
+                            <span className="ticket-info-value">
+                              {formatSubmittedDate(t.createdAt)}
+                            </span>
+                          </div>
+                        </div>
+                        <div
+                          className={`ticket-info-chip ${t.assignedTo ? "ticket-info-chip-assigned" : "ticket-info-chip-unassigned"}`}
+                        >
+                          <User size={16} className="ticket-info-icon" />
+                          <div className="ticket-info-content">
+                            <span className="ticket-info-label">
+                              Assigned Technician
+                            </span>
+                            <span className="ticket-info-value">
+                              {t.assignedTo?.fullName || "Not assigned yet"}
+                            </span>
+                          </div>
                         </div>
                       </div>
 
@@ -1298,6 +1775,37 @@ export default function TicketsPage() {
           )}
         </div>
       </div>
+
+      {user.role === "ADMIN" && selectedAdminTicket && (
+        <div className="ticket-modal-overlay" onClick={closeAdminTicketModal}>
+          <div
+            className="ticket-modal-card"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="ticket-modal-header">
+              <div>
+                <h3 className="ticket-modal-title">
+                  {selectedAdminTicket.title}
+                </h3>
+                <p className="ticket-modal-subtitle">
+                  Ticket #{selectedAdminTicket.id}
+                </p>
+              </div>
+              <button
+                type="button"
+                className="ticket-modal-close"
+                onClick={closeAdminTicketModal}
+                aria-label="Close ticket details"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <div className="ticket-modal-body">
+              {renderTicketDetails(selectedAdminTicket)}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
