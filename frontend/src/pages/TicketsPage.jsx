@@ -1,23 +1,45 @@
-import React, { useContext, useEffect, useState } from 'react';
-import { AppContext } from '../App';
-import { api } from '../api';
-import { AlertCircle, Clock, User, FileText, Image as ImageIcon, MessageSquare, Check, X, Trash2, ChevronDown, ChevronUp, Plus, Edit } from 'lucide-react';
+import React, { useContext, useEffect, useState } from "react";
+import { AppContext } from "../App";
+import { api } from "../api";
+import {
+  AlertCircle,
+  Clock,
+  User,
+  FileText,
+  Image as ImageIcon,
+  MessageSquare,
+  Check,
+  X,
+  Trash2,
+  ChevronDown,
+  ChevronUp,
+  Plus,
+  Edit,
+} from "lucide-react";
 
-const emptyForm = { title: '', resourceId: '', category: '', description: '', priority: 'MEDIUM', preferredContact: '', imageAttachments: [] };
+const emptyForm = {
+  title: "",
+  resourceId: "",
+  category: "",
+  description: "",
+  priority: "MEDIUM",
+  preferredContact: "",
+  imageAttachments: [],
+};
 
 const priorityColors = {
-  LOW: '#10b981',
-  MEDIUM: '#f59e0b',
-  HIGH: '#f97316',
-  CRITICAL: '#ef4444'
+  LOW: "#10b981",
+  MEDIUM: "#f59e0b",
+  HIGH: "#f97316",
+  CRITICAL: "#ef4444",
 };
 
 const statusColors = {
-  OPEN: '#3b82f6',
-  IN_PROGRESS: '#8b5cf6',
-  RESOLVED: '#10b981',
-  CLOSED: '#6b7280',
-  REJECTED: '#ef4444'
+  OPEN: "#3b82f6",
+  IN_PROGRESS: "#8b5cf6",
+  RESOLVED: "#10b981",
+  CLOSED: "#6b7280",
+  REJECTED: "#ef4444",
 };
 
 export default function TicketsPage() {
@@ -30,7 +52,7 @@ export default function TicketsPage() {
   const [showEditForm, setShowEditForm] = useState(false);
   const [comments, setComments] = useState({});
   const [newComments, setNewComments] = useState({});
-  const [rejectionReason, setRejectionReason] = useState('');
+  const [rejectionReason, setRejectionReason] = useState("");
   const [expandedTickets, setExpandedTickets] = useState({});
   const [showForm, setShowForm] = useState(false);
   const [errors, setErrors] = useState({});
@@ -39,6 +61,12 @@ export default function TicketsPage() {
   const [technicians, setTechnicians] = useState([]);
   const [selectedTechnicians, setSelectedTechnicians] = useState({});
   const [resolutionNotes, setResolutionNotes] = useState({});
+  const [statusFilter, setStatusFilter] = useState("ALL");
+
+  const filteredTickets =
+    statusFilter === "ALL"
+      ? tickets
+      : tickets.filter((ticket) => ticket.status === statusFilter);
 
   useEffect(() => {
     setTickets([]);
@@ -46,49 +74,56 @@ export default function TicketsPage() {
     load();
   }, [user]);
   const load = async () => {
-    setResources(await api('/resources'));
-    const ticketsData = await api('/tickets');
+    setResources(await api("/resources"));
+    const ticketsData = await api("/tickets");
     setTickets(ticketsData);
-    const techniciansData = await api('/users?role=TECHNICIAN');
+    const techniciansData = await api("/users?role=TECHNICIAN");
     setTechnicians(techniciansData);
     for (const ticket of ticketsData) {
       const ticketComments = await api(`/tickets/${ticket.id}/comments`);
-      setComments(prev => ({ ...prev, [ticket.id]: ticketComments }));
+      setComments((prev) => ({ ...prev, [ticket.id]: ticketComments }));
     }
   };
 
   const validateForm = (formData) => {
     const newErrors = {};
     if (!formData.title || formData.title.trim().length < 3) {
-      newErrors.title = 'Title must be at least 3 characters';
+      newErrors.title = "Title must be at least 3 characters";
     } else if (formData.title.length > 100) {
-      newErrors.title = 'Title must not exceed 100 characters';
+      newErrors.title = "Title must not exceed 100 characters";
     } else if (!/[a-zA-Z]/.test(formData.title)) {
-      newErrors.title = 'Title must contain at least one letter';
+      newErrors.title = "Title must contain at least one letter";
     }
     if (!formData.resourceId) {
-      newErrors.resourceId = 'Resource is required';
+      newErrors.resourceId = "Resource is required";
     }
     if (!formData.category) {
-      newErrors.category = 'Category is required';
+      newErrors.category = "Category is required";
     }
     if (!formData.description || formData.description.trim().length < 10) {
-      newErrors.description = 'Description must be at least 10 characters';
+      newErrors.description = "Description must be at least 10 characters";
     } else if (formData.description.length > 1200) {
-      newErrors.description = 'Description must not exceed 1200 characters';
+      newErrors.description = "Description must not exceed 1200 characters";
     } else if (!/[a-zA-Z]/.test(formData.description)) {
-      newErrors.description = 'Description must contain at least one letter';
+      newErrors.description = "Description must contain at least one letter";
     }
     if (!formData.priority) {
-      newErrors.priority = 'Priority is required';
+      newErrors.priority = "Priority is required";
     }
-    if (!formData.preferredContact || formData.preferredContact.trim().length === 0) {
-      newErrors.preferredContact = 'Email address must be a valid email (example@gmail.com)';
+    if (
+      !formData.preferredContact ||
+      formData.preferredContact.trim().length === 0
+    ) {
+      newErrors.preferredContact =
+        "Email address must be a valid email (example@gmail.com)";
     } else {
       const contact = formData.preferredContact.trim();
-      const isEmail = /^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(contact);
+      const isEmail = /^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(
+        contact,
+      );
       if (!isEmail) {
-        newErrors.preferredContact = 'Email address must be a valid email (example@gmail.com)';
+        newErrors.preferredContact =
+          "Email address must be a valid email (example@gmail.com)";
       }
     }
     return newErrors;
@@ -110,10 +145,10 @@ export default function TicketsPage() {
       resourceId: Number(form.resourceId),
       imageAttachment1: form.imageAttachments[0] || null,
       imageAttachment2: form.imageAttachments[1] || null,
-      imageAttachment3: form.imageAttachments[2] || null
+      imageAttachment3: form.imageAttachments[2] || null,
     };
     delete payload.imageAttachments;
-    await api('/tickets', { method: 'POST', body: JSON.stringify(payload) });
+    await api("/tickets", { method: "POST", body: JSON.stringify(payload) });
     setForm(emptyForm);
     load();
   };
@@ -126,7 +161,11 @@ export default function TicketsPage() {
       description: ticket.description,
       priority: ticket.priority,
       preferredContact: ticket.preferredContact,
-      imageAttachments: [ticket.imageAttachment1, ticket.imageAttachment2, ticket.imageAttachment3].filter(Boolean)
+      imageAttachments: [
+        ticket.imageAttachment1,
+        ticket.imageAttachment2,
+        ticket.imageAttachment3,
+      ].filter(Boolean),
     });
     setEditingTicketId(ticket.id);
     setShowEditForm(true);
@@ -148,10 +187,13 @@ export default function TicketsPage() {
       resourceId: Number(editForm.resourceId),
       imageAttachment1: editForm.imageAttachments[0] || null,
       imageAttachment2: editForm.imageAttachments[1] || null,
-      imageAttachment3: editForm.imageAttachments[2] || null
+      imageAttachment3: editForm.imageAttachments[2] || null,
     };
     delete payload.imageAttachments;
-    await api(`/tickets/${editingTicketId}`, { method: 'PUT', body: JSON.stringify(payload) });
+    await api(`/tickets/${editingTicketId}`, {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    });
     setEditForm(emptyForm);
     setEditingTicketId(null);
     setShowEditForm(false);
@@ -159,8 +201,8 @@ export default function TicketsPage() {
   };
 
   const deleteTicket = async (id) => {
-    if (window.confirm('Are you sure you want to delete this ticket?')) {
-      await api(`/tickets/${id}`, { method: 'DELETE' });
+    if (window.confirm("Are you sure you want to delete this ticket?")) {
+      await api(`/tickets/${id}`, { method: "DELETE" });
       load();
     }
   };
@@ -168,78 +210,112 @@ export default function TicketsPage() {
   const handleImageUpload = (e) => {
     const files = Array.from(e.target.files).slice(0, 3);
     if (files.length > 0) {
-      Promise.all(files.map(file => {
-        return new Promise((resolve) => {
-          const reader = new FileReader();
-          reader.onloadend = () => resolve(reader.result);
-          reader.readAsDataURL(file);
-        });
-      })).then(imageDataArray => {
+      Promise.all(
+        files.map((file) => {
+          return new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve(reader.result);
+            reader.readAsDataURL(file);
+          });
+        }),
+      ).then((imageDataArray) => {
         setForm({ ...form, imageAttachments: imageDataArray });
       });
     }
   };
 
   const updateStatus = async (id, status) => {
-    const resolutionNotes = status === 'REJECTED' ? rejectionReason : (status === 'RESOLVED' ? 'Fixed and verified' : '');
-    await api(`/tickets/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status, resolutionNotes }) });
-    setRejectionReason('');
+    const resolutionNotes =
+      status === "REJECTED"
+        ? rejectionReason
+        : status === "RESOLVED"
+          ? "Fixed and verified"
+          : "";
+    await api(`/tickets/${id}/status`, {
+      method: "PATCH",
+      body: JSON.stringify({ status, resolutionNotes }),
+    });
+    setRejectionReason("");
     load();
   };
-  const assignSelf = async (id) => { await api(`/tickets/${id}/assign`, { method: 'PATCH', body: JSON.stringify({ technicianUserId: user.id }) }); load(); };
+  const assignSelf = async (id) => {
+    await api(`/tickets/${id}/assign`, {
+      method: "PATCH",
+      body: JSON.stringify({ technicianUserId: user.id }),
+    });
+    load();
+  };
   const assignTechnician = async (id, technicianId, notes) => {
-    await api(`/tickets/${id}/assign`, { method: 'PATCH', body: JSON.stringify({ technicianUserId: technicianId }) });
-    await api(`/tickets/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status: 'IN_PROGRESS', resolutionNotes: notes }) });
+    await api(`/tickets/${id}/assign`, {
+      method: "PATCH",
+      body: JSON.stringify({ technicianUserId: technicianId }),
+    });
+    await api(`/tickets/${id}/status`, {
+      method: "PATCH",
+      body: JSON.stringify({ status: "IN_PROGRESS", resolutionNotes: notes }),
+    });
     load();
   };
 
   const addComment = async (ticketId) => {
     if (!newComments[ticketId]?.trim()) return;
     const commentContent = newComments[ticketId];
-    setNewComments(prev => ({ ...prev, [ticketId]: '' }));
+    setNewComments((prev) => ({ ...prev, [ticketId]: "" }));
 
     // Optimistic update - add comment immediately to UI
     const optimisticComment = {
       id: Date.now(), // Temporary ID
       content: commentContent,
       author: user,
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
     };
-    setComments(prev => ({
+    setComments((prev) => ({
       ...prev,
-      [ticketId]: [...(prev[ticketId] || []), optimisticComment]
+      [ticketId]: [...(prev[ticketId] || []), optimisticComment],
     }));
 
     // Then call the API to persist it
     try {
-      const savedComment = await api(`/tickets/${ticketId}/comments`, { method: 'POST', body: JSON.stringify({ content: commentContent }) });
+      const savedComment = await api(`/tickets/${ticketId}/comments`, {
+        method: "POST",
+        body: JSON.stringify({ content: commentContent }),
+      });
       // Replace optimistic comment with real server data
-      setComments(prev => ({
+      setComments((prev) => ({
         ...prev,
-        [ticketId]: (prev[ticketId] || []).map(c => c.id === optimisticComment.id ? savedComment : c)
+        [ticketId]: (prev[ticketId] || []).map((c) =>
+          c.id === optimisticComment.id ? savedComment : c,
+        ),
       }));
     } catch (error) {
       // If the API call fails, remove the optimistic comment
-      console.error('Failed to add comment:', error);
-      setComments(prev => ({
+      console.error("Failed to add comment:", error);
+      setComments((prev) => ({
         ...prev,
-        [ticketId]: (prev[ticketId] || []).filter(c => c.id !== optimisticComment.id)
+        [ticketId]: (prev[ticketId] || []).filter(
+          (c) => c.id !== optimisticComment.id,
+        ),
       }));
     }
   };
 
   const updateComment = async (ticketId, commentId, content) => {
-    await api(`/tickets/${ticketId}/comments/${commentId}`, { method: 'PUT', body: JSON.stringify({ content }) });
+    await api(`/tickets/${ticketId}/comments/${commentId}`, {
+      method: "PUT",
+      body: JSON.stringify({ content }),
+    });
     load();
   };
 
   const deleteComment = async (ticketId, commentId) => {
-    await api(`/tickets/${ticketId}/comments/${commentId}`, { method: 'DELETE' });
+    await api(`/tickets/${ticketId}/comments/${commentId}`, {
+      method: "DELETE",
+    });
     load();
   };
 
   const toggleTicketExpansion = (ticketId) => {
-    setExpandedTickets(prev => ({ ...prev, [ticketId]: !prev[ticketId] }));
+    setExpandedTickets((prev) => ({ ...prev, [ticketId]: !prev[ticketId] }));
   };
 
   return (
@@ -249,11 +325,17 @@ export default function TicketsPage() {
           <div className="tickets-header-left">
             <h1 className="tickets-title">
               {/* <AlertCircle size={32} className="tickets-title-icon" /> */}
-              {user.role === 'ADMIN' ? 'Manage Incident Tickets' : 'Incident Tickets'}
+              {user.role === "ADMIN"
+                ? "Manage Incident Tickets"
+                : "Incident Tickets"}
             </h1>
-            <p className="tickets-subtitle">{user.role === 'ADMIN' ? 'View and manage all submitted tickets' : 'Create and manage maintenance tickets'}</p>
+            <p className="tickets-subtitle">
+              {user.role === "ADMIN"
+                ? "View and manage all submitted tickets"
+                : "Create and manage maintenance tickets"}
+            </p>
           </div>
-          {user.role !== 'ADMIN' && (
+          {user.role !== "ADMIN" && (
             <button
               className="tickets-create-btn"
               onClick={() => setShowForm(true)}
@@ -265,9 +347,13 @@ export default function TicketsPage() {
         </div>
       </div>
 
-      {showForm && user.role !== 'ADMIN' && (
+      {showForm && user.role !== "ADMIN" && (
         <div className="tickets-form-section">
-          <form className="tickets-form-card" onSubmit={createTicket} noValidate>
+          <form
+            className="tickets-form-card"
+            onSubmit={createTicket}
+            noValidate
+          >
             <div className="tickets-form-header">
               <h3 className="tickets-form-title">
                 {/* <FileText size={20} className="tickets-form-icon" /> */}
@@ -289,27 +375,38 @@ export default function TicketsPage() {
             )}
 
             <div className="form-group">
-              <label className="form-label">Title <span className="required">*</span></label>
+              <label className="form-label">
+                Title <span className="required">*</span>
+              </label>
               <input
-                className={`form-input ${errors.title ? 'form-input-error' : ''}`}
+                className={`form-input ${errors.title ? "form-input-error" : ""}`}
                 placeholder="Brief title for the issue"
                 value={form.title}
                 onChange={(e) => {
                   const value = e.target.value;
                   setForm({ ...form, title: value });
-                  if (errors.title && value.length >= 3 && value.length <= 100 && /[a-zA-Z]/.test(value)) {
+                  if (
+                    errors.title &&
+                    value.length >= 3 &&
+                    value.length <= 100 &&
+                    /[a-zA-Z]/.test(value)
+                  ) {
                     setErrors({ ...errors, title: null });
                   }
                 }}
                 required
               />
-              {errors.title && <span className="form-error">{errors.title}</span>}
+              {errors.title && (
+                <span className="form-error">{errors.title}</span>
+              )}
             </div>
 
             <div className="form-group">
-              <label className="form-label">Resource <span className="required">*</span></label>
+              <label className="form-label">
+                Resource <span className="required">*</span>
+              </label>
               <select
-                className={`form-select ${errors.resourceId ? 'form-input-error' : ''}`}
+                className={`form-select ${errors.resourceId ? "form-input-error" : ""}`}
                 value={form.resourceId}
                 onChange={(e) => {
                   const value = e.target.value;
@@ -321,15 +418,23 @@ export default function TicketsPage() {
                 required
               >
                 <option value="">Select resource</option>
-                {resources.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
+                {resources.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.name}
+                  </option>
+                ))}
               </select>
-              {errors.resourceId && <span className="form-error">{errors.resourceId}</span>}
+              {errors.resourceId && (
+                <span className="form-error">{errors.resourceId}</span>
+              )}
             </div>
 
             <div className="form-group">
-              <label className="form-label">Category <span className="required">*</span></label>
+              <label className="form-label">
+                Category <span className="required">*</span>
+              </label>
               <select
-                className={`form-select ${errors.category ? 'form-input-error' : ''}`}
+                className={`form-select ${errors.category ? "form-input-error" : ""}`}
                 value={form.category}
                 onChange={(e) => {
                   const value = e.target.value;
@@ -348,31 +453,42 @@ export default function TicketsPage() {
                 <option value="Security">Security</option>
                 <option value="Other">Other</option>
               </select>
-              {errors.category && <span className="form-error">{errors.category}</span>}
+              {errors.category && (
+                <span className="form-error">{errors.category}</span>
+              )}
             </div>
 
             <div className="form-group">
-              <label className="form-label">Description <span className="required">*</span></label>
+              <label className="form-label">
+                Description <span className="required">*</span>
+              </label>
               <textarea
-                className={`form-textarea ${errors.description ? 'form-input-error' : ''}`}
+                className={`form-textarea ${errors.description ? "form-input-error" : ""}`}
                 placeholder="Describe the issue in detail..."
                 value={form.description}
                 onChange={(e) => {
                   const value = e.target.value;
                   setForm({ ...form, description: value });
-                  if (errors.description && value.length >= 10 && value.length <= 1200 && /[a-zA-Z]/.test(value)) {
+                  if (
+                    errors.description &&
+                    value.length >= 10 &&
+                    value.length <= 1200 &&
+                    /[a-zA-Z]/.test(value)
+                  ) {
                     setErrors({ ...errors, description: null });
                   }
                 }}
                 required
               />
-              {errors.description && <span className="form-error">{errors.description}</span>}
+              {errors.description && (
+                <span className="form-error">{errors.description}</span>
+              )}
             </div>
 
             <div className="form-group">
               <label className="form-label">Priority</label>
               <select
-                className={`form-select ${errors.priority ? 'form-input-error' : ''}`}
+                className={`form-select ${errors.priority ? "form-input-error" : ""}`}
                 value={form.priority}
                 onChange={(e) => {
                   const value = e.target.value;
@@ -387,43 +503,59 @@ export default function TicketsPage() {
                 <option value="HIGH">HIGH</option>
                 <option value="CRITICAL">CRITICAL</option>
               </select>
-              {errors.priority && <span className="form-error">{errors.priority}</span>}
+              {errors.priority && (
+                <span className="form-error">{errors.priority}</span>
+              )}
             </div>
 
             <div className="form-group">
-              <label className="form-label">Email Address <span className="required">*</span></label>
+              <label className="form-label">
+                Email Address <span className="required">*</span>
+              </label>
               <input
-                className={`form-input ${errors.preferredContact ? 'form-input-error' : ''}`}
+                className={`form-input ${errors.preferredContact ? "form-input-error" : ""}`}
                 placeholder="Enter your email address"
                 value={form.preferredContact}
                 onChange={(e) => {
                   const value = e.target.value;
                   setForm({ ...form, preferredContact: value });
-                  if (errors.preferredContact && /^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(value)) {
+                  if (
+                    errors.preferredContact &&
+                    /^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(
+                      value,
+                    )
+                  ) {
                     setErrors({ ...errors, preferredContact: null });
                   }
                 }}
                 required
               />
-              {errors.preferredContact && <span className="form-error">{errors.preferredContact}</span>}
+              {errors.preferredContact && (
+                <span className="form-error">{errors.preferredContact}</span>
+              )}
             </div>
 
             <div className="form-group">
               <label className="form-label">
-                <ImageIcon size={16} style={{ marginRight: '8px' }} />
+                <ImageIcon size={16} style={{ marginRight: "8px" }} />
                 Image Attachments (up to 3)
               </label>
-              <input 
-                className="form-file-input" 
-                type="file" 
-                accept="image/*" 
-                multiple 
-                onChange={handleImageUpload} 
+              <input
+                className="form-file-input"
+                type="file"
+                accept="image/*"
+                multiple
+                onChange={handleImageUpload}
               />
               {form.imageAttachments.length > 0 && (
                 <div className="image-previews">
                   {form.imageAttachments.map((img, idx) => (
-                    <img key={idx} src={img} alt={`Preview ${idx + 1}`} className="image-preview" />
+                    <img
+                      key={idx}
+                      src={img}
+                      alt={`Preview ${idx + 1}`}
+                      className="image-preview"
+                    />
                   ))}
                 </div>
               )}
@@ -439,11 +571,13 @@ export default function TicketsPage() {
 
       {showEditForm && (
         <div className="tickets-form-section">
-          <form className="tickets-form-card" onSubmit={updateTicket} noValidate>
+          <form
+            className="tickets-form-card"
+            onSubmit={updateTicket}
+            noValidate
+          >
             <div className="tickets-form-header">
-              <h3 className="tickets-form-title">
-                Edit Ticket
-              </h3>
+              <h3 className="tickets-form-title">Edit Ticket</h3>
               <button
                 type="button"
                 className="tickets-form-close-btn"
@@ -460,27 +594,38 @@ export default function TicketsPage() {
             )}
 
             <div className="form-group">
-              <label className="form-label">Title <span className="required">*</span></label>
+              <label className="form-label">
+                Title <span className="required">*</span>
+              </label>
               <input
-                className={`form-input ${errors.title ? 'form-input-error' : ''}`}
+                className={`form-input ${errors.title ? "form-input-error" : ""}`}
                 placeholder="Brief title for the issue"
                 value={editForm.title}
                 onChange={(e) => {
                   const value = e.target.value;
                   setEditForm({ ...editForm, title: value });
-                  if (errors.title && value.length >= 3 && value.length <= 100 && /[a-zA-Z]/.test(value)) {
+                  if (
+                    errors.title &&
+                    value.length >= 3 &&
+                    value.length <= 100 &&
+                    /[a-zA-Z]/.test(value)
+                  ) {
                     setErrors({ ...errors, title: null });
                   }
                 }}
                 required
               />
-              {errors.title && <span className="form-error">{errors.title}</span>}
+              {errors.title && (
+                <span className="form-error">{errors.title}</span>
+              )}
             </div>
 
             <div className="form-group">
-              <label className="form-label">Resource <span className="required">*</span></label>
+              <label className="form-label">
+                Resource <span className="required">*</span>
+              </label>
               <select
-                className={`form-select ${errors.resourceId ? 'form-input-error' : ''}`}
+                className={`form-select ${errors.resourceId ? "form-input-error" : ""}`}
                 value={editForm.resourceId}
                 onChange={(e) => {
                   const value = e.target.value;
@@ -492,15 +637,23 @@ export default function TicketsPage() {
                 required
               >
                 <option value="">Select resource</option>
-                {resources.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
+                {resources.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.name}
+                  </option>
+                ))}
               </select>
-              {errors.resourceId && <span className="form-error">{errors.resourceId}</span>}
+              {errors.resourceId && (
+                <span className="form-error">{errors.resourceId}</span>
+              )}
             </div>
 
             <div className="form-group">
-              <label className="form-label">Category <span className="required">*</span></label>
+              <label className="form-label">
+                Category <span className="required">*</span>
+              </label>
               <select
-                className={`form-select ${errors.category ? 'form-input-error' : ''}`}
+                className={`form-select ${errors.category ? "form-input-error" : ""}`}
                 value={editForm.category}
                 onChange={(e) => {
                   const value = e.target.value;
@@ -519,31 +672,42 @@ export default function TicketsPage() {
                 <option value="Security">Security</option>
                 <option value="Other">Other</option>
               </select>
-              {errors.category && <span className="form-error">{errors.category}</span>}
+              {errors.category && (
+                <span className="form-error">{errors.category}</span>
+              )}
             </div>
 
             <div className="form-group">
-              <label className="form-label">Description <span className="required">*</span></label>
+              <label className="form-label">
+                Description <span className="required">*</span>
+              </label>
               <textarea
-                className={`form-textarea ${errors.description ? 'form-input-error' : ''}`}
+                className={`form-textarea ${errors.description ? "form-input-error" : ""}`}
                 placeholder="Describe the issue in detail..."
                 value={editForm.description}
                 onChange={(e) => {
                   const value = e.target.value;
                   setEditForm({ ...editForm, description: value });
-                  if (errors.description && value.length >= 10 && value.length <= 1200 && /[a-zA-Z]/.test(value)) {
+                  if (
+                    errors.description &&
+                    value.length >= 10 &&
+                    value.length <= 1200 &&
+                    /[a-zA-Z]/.test(value)
+                  ) {
                     setErrors({ ...errors, description: null });
                   }
                 }}
                 required
               />
-              {errors.description && <span className="form-error">{errors.description}</span>}
+              {errors.description && (
+                <span className="form-error">{errors.description}</span>
+              )}
             </div>
 
             <div className="form-group">
               <label className="form-label">Priority</label>
               <select
-                className={`form-select ${errors.priority ? 'form-input-error' : ''}`}
+                className={`form-select ${errors.priority ? "form-input-error" : ""}`}
                 value={editForm.priority}
                 onChange={(e) => {
                   const value = e.target.value;
@@ -558,30 +722,41 @@ export default function TicketsPage() {
                 <option value="HIGH">HIGH</option>
                 <option value="CRITICAL">CRITICAL</option>
               </select>
-              {errors.priority && <span className="form-error">{errors.priority}</span>}
+              {errors.priority && (
+                <span className="form-error">{errors.priority}</span>
+              )}
             </div>
 
             <div className="form-group">
-              <label className="form-label">Email Address <span className="required">*</span></label>
+              <label className="form-label">
+                Email Address <span className="required">*</span>
+              </label>
               <input
-                className={`form-input ${errors.preferredContact ? 'form-input-error' : ''}`}
+                className={`form-input ${errors.preferredContact ? "form-input-error" : ""}`}
                 placeholder="Enter your email address"
                 value={editForm.preferredContact}
                 onChange={(e) => {
                   const value = e.target.value;
                   setEditForm({ ...editForm, preferredContact: value });
-                  if (errors.preferredContact && /^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(value)) {
+                  if (
+                    errors.preferredContact &&
+                    /^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(
+                      value,
+                    )
+                  ) {
                     setErrors({ ...errors, preferredContact: null });
                   }
                 }}
                 required
               />
-              {errors.preferredContact && <span className="form-error">{errors.preferredContact}</span>}
+              {errors.preferredContact && (
+                <span className="form-error">{errors.preferredContact}</span>
+              )}
             </div>
 
             <div className="form-group">
               <label className="form-label">
-                <ImageIcon size={16} style={{ marginRight: '8px' }} />
+                <ImageIcon size={16} style={{ marginRight: "8px" }} />
                 Image Attachments (up to 3)
               </label>
               <input
@@ -592,14 +767,19 @@ export default function TicketsPage() {
                 onChange={(e) => {
                   const files = Array.from(e.target.files).slice(0, 3);
                   if (files.length > 0) {
-                    Promise.all(files.map(file => {
-                      return new Promise((resolve) => {
-                        const reader = new FileReader();
-                        reader.onloadend = () => resolve(reader.result);
-                        reader.readAsDataURL(file);
+                    Promise.all(
+                      files.map((file) => {
+                        return new Promise((resolve) => {
+                          const reader = new FileReader();
+                          reader.onloadend = () => resolve(reader.result);
+                          reader.readAsDataURL(file);
+                        });
+                      }),
+                    ).then((imageDataArray) => {
+                      setEditForm({
+                        ...editForm,
+                        imageAttachments: imageDataArray,
                       });
-                    })).then(imageDataArray => {
-                      setEditForm({ ...editForm, imageAttachments: imageDataArray });
                     });
                   }
                 }}
@@ -607,7 +787,12 @@ export default function TicketsPage() {
               {editForm.imageAttachments.length > 0 && (
                 <div className="image-previews">
                   {editForm.imageAttachments.map((img, idx) => (
-                    <img key={idx} src={img} alt={`Preview ${idx + 1}`} className="image-preview" />
+                    <img
+                      key={idx}
+                      src={img}
+                      alt={`Preview ${idx + 1}`}
+                      className="image-preview"
+                    />
                   ))}
                 </div>
               )}
@@ -621,297 +806,459 @@ export default function TicketsPage() {
       )}
 
       <div className="tickets-list-section">
-          <div className="tickets-list-card">
+        <div className="tickets-list-card">
+          <div className="tickets-list-topbar">
             <h3 className="tickets-list-title">
               <FileText size={20} className="tickets-list-icon" />
-              {user.role === 'ADMIN' ? 'All Tickets' : 'My Tickets'}
+              {user.role === "ADMIN" ? "All Tickets" : "My Tickets"}
             </h3>
-            
-            {tickets.length === 0 ? (
-              <div className="tickets-empty">
-                <AlertCircle size={48} className="tickets-empty-icon" />
-                <p>No tickets found</p>
-              </div>
-            ) : (
-              <div className="tickets-list">
-                {tickets.map(t => (
-                  <div key={t.id} className="ticket-card">
-                    <div className="ticket-header" onClick={() => toggleTicketExpansion(t.id)}>
-                      <div className="ticket-header-left">
-                        <span className="ticket-title">{t.title}</span>
-                        {/* <span className="ticket-category">{t.category}</span> */}
-                      </div>
-                      <div className="ticket-header-right">
-                        <span
-                          className="ticket-status-badge"
-                          style={{ backgroundColor: statusColors[t.status] }}
-                        >
-                          {t.status}
-                        </span>
-                        <span
-                          className="ticket-priority-badge"
-                          style={{ backgroundColor: priorityColors[t.priority] }}
-                        >
-                          {t.priority}
-                        </span>
-                        {t.createdBy?.id === user.id && t.status === 'OPEN' && (
+            <div className="tickets-filter-group">
+              <label className="tickets-filter-label" htmlFor="ticket-status-filter">
+                Filter by status
+              </label>
+              <select
+                id="ticket-status-filter"
+                className="tickets-filter-select"
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+              >
+                <option value="ALL">All</option>
+                <option value="OPEN">Open</option>
+                <option value="IN_PROGRESS">In Progress</option>
+                <option value="RESOLVED">Resolved</option>
+                <option value="CLOSED">Closed</option>
+                <option value="REJECTED">Rejected</option>
+              </select>
+            </div>
+          </div>
+
+          {filteredTickets.length === 0 ? (
+            <div className="tickets-empty">
+              <AlertCircle size={48} className="tickets-empty-icon" />
+              <p>No tickets found for selected status</p>
+            </div>
+          ) : (
+            <div className="tickets-list">
+              {filteredTickets.map((t) => (
+                <div
+                  key={t.id}
+                  className={`ticket-card ${
+                    user.role === "USER"
+                      ? t.status === "IN_PROGRESS" && t.assignedTo
+                        ? "ticket-card-status-in-progress"
+                        : t.status === "RESOLVED"
+                          ? "ticket-card-status-resolved"
+                          : t.status === "REJECTED"
+                            ? "ticket-card-status-rejected"
+                            : ""
+                      : ""
+                  }`}
+                >
+                  <div
+                    className="ticket-header"
+                    onClick={() => toggleTicketExpansion(t.id)}
+                  >
+                    <div className="ticket-header-left">
+                      <span className="ticket-title">{t.title}</span>
+                      {/* <span className="ticket-category">{t.category}</span> */}
+                    </div>
+                    <div className="ticket-header-right">
+                      <span
+                        className="ticket-status-badge"
+                        style={{ backgroundColor: statusColors[t.status] }}
+                      >
+                        {t.status}
+                      </span>
+                      <span
+                        className="ticket-priority-badge"
+                        style={{ backgroundColor: priorityColors[t.priority] }}
+                      >
+                        {t.priority}
+                      </span>
+                      {t.createdBy?.id === user.id && t.status === "OPEN" && (
+                        <>
+                          <Edit
+                            size={18}
+                            className="ticket-edit-icon"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openEditForm(t);
+                            }}
+                          />
+                          <Trash2
+                            size={18}
+                            className="ticket-delete-icon"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              deleteTicket(t.id);
+                            }}
+                          />
+                        </>
+                      )}
+                      {expandedTickets[t.id] ? (
+                        <ChevronUp size={20} />
+                      ) : (
+                        <ChevronDown size={20} />
+                      )}
+                    </div>
+                  </div>
+
+                  {expandedTickets[t.id] && (
+                    <div className="ticket-details">
+                      <p className="ticket-description">{t.description}</p>
+
+                      <div className="ticket-meta">
+                        {user.role === "ADMIN" && (
                           <>
-                            <Edit
-                              size={18}
-                              className="ticket-edit-icon"
-                              onClick={(e) => { e.stopPropagation(); openEditForm(t); }}
-                            />
-                            <Trash2
-                              size={18}
-                              className="ticket-delete-icon"
-                              onClick={(e) => { e.stopPropagation(); deleteTicket(t.id); }}
-                            />
+                            <div className="ticket-meta-item">
+                              <User size={16} className="ticket-meta-icon" />
+                              <span>
+                                Student: {t.createdBy?.fullName || "Unknown"}
+                              </span>
+                            </div>
+                            <div className="ticket-meta-item">
+                              <User size={16} className="ticket-meta-icon" />
+                              <span>
+                                Email: {t.preferredContact || "Not provided"}
+                              </span>
+                            </div>
+                            <div className="ticket-meta-item">
+                              <FileText
+                                size={16}
+                                className="ticket-meta-icon"
+                              />
+                              <span>
+                                Resource: {t.resource?.name || "Not specified"}
+                              </span>
+                            </div>
+                            <div className="ticket-meta-item">
+                              <FileText
+                                size={16}
+                                className="ticket-meta-icon"
+                              />
+                              <span>
+                                Category: {t.category || "Not specified"}
+                              </span>
+                            </div>
                           </>
                         )}
-                        {expandedTickets[t.id] ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
+                        <div className="ticket-meta-item">
+                          <User size={16} className="ticket-meta-icon" />
+                          <span>
+                            Assigned: {t.assignedTo?.fullName || "Not assigned"}
+                          </span>
+                        </div>
+                      </div>
+
+                      {t.resolutionNotes && (
+                        <div className="ticket-resolution">
+                          <strong>Resolution Notes:</strong> {t.resolutionNotes}
+                        </div>
+                      )}
+
+                      {(t.imageAttachment1 ||
+                        t.imageAttachment2 ||
+                        t.imageAttachment3) && (
+                        <div className="ticket-attachments">
+                          <h4>Attachments</h4>
+                          <div className="ticket-attachments-grid">
+                            {t.imageAttachment1 && (
+                              <img
+                                src={t.imageAttachment1}
+                                alt="Attachment 1"
+                                className="ticket-attachment-img"
+                              />
+                            )}
+                            {t.imageAttachment2 && (
+                              <img
+                                src={t.imageAttachment2}
+                                alt="Attachment 2"
+                                className="ticket-attachment-img"
+                              />
+                            )}
+                            {t.imageAttachment3 && (
+                              <img
+                                src={t.imageAttachment3}
+                                alt="Attachment 3"
+                                className="ticket-attachment-img"
+                              />
+                            )}
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="ticket-actions">
+                        {user.role === "TECHNICIAN" && !t.assignedTo && (
+                          <button
+                            className="ticket-action-btn assign"
+                            onClick={() => assignSelf(t.id)}
+                          >
+                            <User size={16} />
+                            Assign to me
+                          </button>
+                        )}
+                        {user.role === "ADMIN" && (
+                          <div className="ticket-action-dropdown">
+                            <select
+                              className="ticket-action-select"
+                              value={selectedActions[t.id] || ""}
+                              onChange={(e) => {
+                                const action = e.target.value;
+                                setSelectedActions((prev) => ({
+                                  ...prev,
+                                  [t.id]: action,
+                                }));
+                              }}
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              <option value="">Select Action</option>
+                              <option value="IN_PROGRESS">In Progress</option>
+                              <option value="RESOLVED">Resolve</option>
+                              <option value="CLOSED">Close</option>
+                              <option value="REJECTED">Reject</option>
+                            </select>
+                            {selectedActions[t.id] === "IN_PROGRESS" && (
+                              <>
+                                <select
+                                  className="ticket-action-select"
+                                  value={selectedTechnicians[t.id] || ""}
+                                  onChange={(e) => {
+                                    setSelectedTechnicians((prev) => ({
+                                      ...prev,
+                                      [t.id]: e.target.value,
+                                    }));
+                                  }}
+                                  onClick={(e) => e.stopPropagation()}
+                                >
+                                  <option value="">Select Technician</option>
+                                  {technicians.map((tech) => (
+                                    <option key={tech.id} value={tech.id}>
+                                      {tech.fullName}
+                                    </option>
+                                  ))}
+                                </select>
+                                <input
+                                  className="ticket-rejection-input"
+                                  placeholder="Resolution notes (optional)"
+                                  value={resolutionNotes[t.id] || ""}
+                                  onChange={(e) =>
+                                    setResolutionNotes((prev) => ({
+                                      ...prev,
+                                      [t.id]: e.target.value,
+                                    }))
+                                  }
+                                  onClick={(e) => e.stopPropagation()}
+                                />
+                                <button
+                                  className="ticket-action-btn submit-reject"
+                                  onClick={() => {
+                                    if (selectedTechnicians[t.id]) {
+                                      assignTechnician(
+                                        t.id,
+                                        selectedTechnicians[t.id],
+                                        resolutionNotes[t.id],
+                                      );
+                                      setSelectedActions((prev) => ({
+                                        ...prev,
+                                        [t.id]: "",
+                                      }));
+                                      setSelectedTechnicians((prev) => ({
+                                        ...prev,
+                                        [t.id]: "",
+                                      }));
+                                      setResolutionNotes((prev) => ({
+                                        ...prev,
+                                        [t.id]: "",
+                                      }));
+                                    } else {
+                                      alert("Please select a technician");
+                                    }
+                                  }}
+                                >
+                                  {/* <X size={16} /> */}
+                                  Submit
+                                </button>
+                              </>
+                            )}
+                            {selectedActions[t.id] === "RESOLVED" && (
+                              <button
+                                className="ticket-action-btn submit-reject"
+                                onClick={() => {
+                                  updateStatus(t.id, "RESOLVED");
+                                  setSelectedActions((prev) => ({
+                                    ...prev,
+                                    [t.id]: "",
+                                  }));
+                                }}
+                              >
+                                {/* <X size={16} /> */}
+                                Submit
+                              </button>
+                            )}
+                            {selectedActions[t.id] === "CLOSED" && (
+                              <button
+                                className="ticket-action-btn submit-reject"
+                                onClick={() => {
+                                  updateStatus(t.id, "CLOSED");
+                                  setSelectedActions((prev) => ({
+                                    ...prev,
+                                    [t.id]: "",
+                                  }));
+                                }}
+                              >
+                                {/* <X size={16} /> */}
+                                Submit
+                              </button>
+                            )}
+                            {selectedActions[t.id] === "REJECTED" && (
+                              <>
+                                <input
+                                  className="ticket-rejection-input"
+                                  placeholder="Rejection reason (required)"
+                                  value={rejectionReason}
+                                  onChange={(e) =>
+                                    setRejectionReason(e.target.value)
+                                  }
+                                  onClick={(e) => e.stopPropagation()}
+                                />
+                                <button
+                                  className="ticket-action-btn submit-reject"
+                                  onClick={() => {
+                                    if (rejectionReason.trim()) {
+                                      updateStatus(t.id, "REJECTED");
+                                      setSelectedActions((prev) => ({
+                                        ...prev,
+                                        [t.id]: "",
+                                      }));
+                                      setRejectionReason("");
+                                    } else {
+                                      alert("Please enter a rejection reason");
+                                    }
+                                  }}
+                                >
+                                  {/* <X size={16} /> */}
+                                  Submit
+                                </button>
+                              </>
+                            )}
+                          </div>
+                        )}
+                        {user.role === "TECHNICIAN" && t.assignedTo && (
+                          <>
+                            <button
+                              className="ticket-action-btn progress"
+                              onClick={() => updateStatus(t.id, "IN_PROGRESS")}
+                            >
+                              In Progress
+                            </button>
+                            <button
+                              className="ticket-action-btn resolve"
+                              onClick={() => updateStatus(t.id, "RESOLVED")}
+                            >
+                              <Check size={16} />
+                              Resolve
+                            </button>
+                            <button
+                              className="ticket-action-btn close"
+                              onClick={() => updateStatus(t.id, "CLOSED")}
+                            >
+                              Close
+                            </button>
+                          </>
+                        )}
+                      </div>
+
+                      <div className="ticket-comments">
+                        <h4>
+                          <MessageSquare
+                            size={16}
+                            style={{ marginRight: "8px" }}
+                          />
+                          Comments
+                        </h4>
+                        <div className="ticket-comment-input">
+                          <input
+                            className="ticket-comment-field"
+                            placeholder="Add a comment..."
+                            value={newComments[t.id] || ""}
+                            onChange={(e) =>
+                              setNewComments((prev) => ({
+                                ...prev,
+                                [t.id]: e.target.value,
+                              }))
+                            }
+                            onClick={(e) => e.stopPropagation()}
+                          />
+                          <button
+                            className="ticket-comment-btn"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              addComment(t.id);
+                            }}
+                          >
+                            Add
+                          </button>
+                        </div>
+                        <div className="ticket-comments-list">
+                          {comments[t.id]?.map((c) => (
+                            <div key={c.id} className="ticket-comment">
+                              <div className="ticket-comment-header">
+                                <User
+                                  size={16}
+                                  className="ticket-comment-icon"
+                                />
+                                <span className="ticket-comment-author">
+                                  {c.author?.role === "ADMIN"
+                                    ? "Admin"
+                                    : c.author?.fullName}
+                                </span>
+                              </div>
+                              <p className="ticket-comment-content">
+                                {c.content}
+                              </p>
+                              {(c.author?.id === user.id ||
+                                user.role === "ADMIN") && (
+                                <div className="ticket-comment-actions">
+                                  {c.author?.id === user.id && (
+                                    <>
+                                      <button
+                                        className="ticket-comment-action-btn"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          updateComment(
+                                            t.id,
+                                            c.id,
+                                            prompt("Edit comment:", c.content),
+                                          );
+                                        }}
+                                      >
+                                        Edit
+                                      </button>
+                                      <button
+                                        className="ticket-comment-action-btn delete"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          deleteComment(t.id, c.id);
+                                        }}
+                                      >
+                                        <Trash2 size={14} />
+                                      </button>
+                                    </>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+                          ))}
+                        </div>
                       </div>
                     </div>
-
-                    {expandedTickets[t.id] && (
-                      <div className="ticket-details">
-                        <p className="ticket-description">{t.description}</p>
-
-                        <div className="ticket-meta">
-                          {user.role === 'ADMIN' && (
-                            <>
-                              <div className="ticket-meta-item">
-                                <User size={16} className="ticket-meta-icon" />
-                                <span>Student: {t.createdBy?.fullName || 'Unknown'}</span>
-                              </div>
-                              <div className="ticket-meta-item">
-                                <User size={16} className="ticket-meta-icon" />
-                                <span>Email: {t.preferredContact || 'Not provided'}</span>
-                              </div>
-                              <div className="ticket-meta-item">
-                                <FileText size={16} className="ticket-meta-icon" />
-                                <span>Resource: {t.resource?.name || 'Not specified'}</span>
-                              </div>
-                              <div className="ticket-meta-item">
-                                <FileText size={16} className="ticket-meta-icon" />
-                                <span>Category: {t.category || 'Not specified'}</span>
-                              </div>
-                            </>
-                          )}
-                          <div className="ticket-meta-item">
-                            <User size={16} className="ticket-meta-icon" />
-                            <span>Assigned: {t.assignedTo?.fullName || 'Not assigned'}</span>
-                          </div>
-                        </div>
-
-                        {t.resolutionNotes && (
-                          <div className="ticket-resolution">
-                            <strong>Resolution Notes:</strong> {t.resolutionNotes}
-                          </div>
-                        )}
-
-                        {(t.imageAttachment1 || t.imageAttachment2 || t.imageAttachment3) && (
-                          <div className="ticket-attachments">
-                            <h4>Attachments</h4>
-                            <div className="ticket-attachments-grid">
-                              {t.imageAttachment1 && <img src={t.imageAttachment1} alt="Attachment 1" className="ticket-attachment-img" />}
-                              {t.imageAttachment2 && <img src={t.imageAttachment2} alt="Attachment 2" className="ticket-attachment-img" />}
-                              {t.imageAttachment3 && <img src={t.imageAttachment3} alt="Attachment 3" className="ticket-attachment-img" />}
-                            </div>
-                          </div>
-                        )}
-
-                        <div className="ticket-actions">
-                          {user.role === 'TECHNICIAN' && !t.assignedTo && (
-                            <button className="ticket-action-btn assign" onClick={() => assignSelf(t.id)}>
-                              <User size={16} />
-                              Assign to me
-                            </button>
-                          )}
-                          {user.role === 'ADMIN' && (
-                            <div className="ticket-action-dropdown">
-                              <select
-                                className="ticket-action-select"
-                                value={selectedActions[t.id] || ''}
-                                onChange={(e) => {
-                                  const action = e.target.value;
-                                  setSelectedActions(prev => ({ ...prev, [t.id]: action }));
-                                }}
-                                onClick={(e) => e.stopPropagation()}
-                              >
-                                <option value="">Select Action</option>
-                                <option value="IN_PROGRESS">In Progress</option>
-                                <option value="RESOLVED">Resolve</option>
-                                <option value="CLOSED">Close</option>
-                                <option value="REJECTED">Reject</option>
-                              </select>
-                              {selectedActions[t.id] === 'IN_PROGRESS' && (
-                                <>
-                                  <select
-                                    className="ticket-action-select"
-                                    value={selectedTechnicians[t.id] || ''}
-                                    onChange={(e) => {
-                                      setSelectedTechnicians(prev => ({ ...prev, [t.id]: e.target.value }));
-                                    }}
-                                    onClick={(e) => e.stopPropagation()}
-                                  >
-                                    <option value="">Select Technician</option>
-                                    {technicians.map(tech => (
-                                      <option key={tech.id} value={tech.id}>{tech.fullName}</option>
-                                    ))}
-                                  </select>
-                                  <input
-                                    className="ticket-rejection-input"
-                                    placeholder="Resolution notes (optional)"
-                                    value={resolutionNotes[t.id] || ''}
-                                    onChange={(e) => setResolutionNotes(prev => ({ ...prev, [t.id]: e.target.value }))}
-                                    onClick={(e) => e.stopPropagation()}
-                                  />
-                                  <button
-                                    className="ticket-action-btn submit-reject"
-                                    onClick={() => {
-                                      if (selectedTechnicians[t.id]) {
-                                        assignTechnician(t.id, selectedTechnicians[t.id], resolutionNotes[t.id]);
-                                        setSelectedActions(prev => ({ ...prev, [t.id]: '' }));
-                                        setSelectedTechnicians(prev => ({ ...prev, [t.id]: '' }));
-                                        setResolutionNotes(prev => ({ ...prev, [t.id]: '' }));
-                                      } else {
-                                        alert('Please select a technician');
-                                      }
-                                    }}
-                                  >
-                                    {/* <X size={16} /> */}
-                                    Submit
-                                  </button>
-                                </>
-                              )}
-                              {selectedActions[t.id] === 'RESOLVED' && (
-                                <button
-                                  className="ticket-action-btn submit-reject"
-                                  onClick={() => {
-                                    updateStatus(t.id, 'RESOLVED');
-                                    setSelectedActions(prev => ({ ...prev, [t.id]: '' }));
-                                  }}
-                                >
-                                  {/* <X size={16} /> */}
-                                    Submit
-                                </button>
-                              )}
-                              {selectedActions[t.id] === 'CLOSED' && (
-                                <button
-                                  className="ticket-action-btn submit-reject"
-                                  onClick={() => {
-                                    updateStatus(t.id, 'CLOSED');
-                                    setSelectedActions(prev => ({ ...prev, [t.id]: '' }));
-                                  }}
-                                >
-                                  {/* <X size={16} /> */}
-                                    Submit
-                                </button>
-                              )}
-                              {selectedActions[t.id] === 'REJECTED' && (
-                                <>
-                                  <input
-                                    className="ticket-rejection-input"
-                                    placeholder="Rejection reason (required)"
-                                    value={rejectionReason}
-                                    onChange={(e) => setRejectionReason(e.target.value)}
-                                    onClick={(e) => e.stopPropagation()}
-                                  />
-                                  <button
-                                    className="ticket-action-btn submit-reject"
-                                    onClick={() => {
-                                      if (rejectionReason.trim()) {
-                                        updateStatus(t.id, 'REJECTED');
-                                        setSelectedActions(prev => ({ ...prev, [t.id]: '' }));
-                                        setRejectionReason('');
-                                      } else {
-                                        alert('Please enter a rejection reason');
-                                      }
-                                    }}
-                                  >
-                                    {/* <X size={16} /> */}
-                                    Submit
-                                  </button>
-                                </>
-                              )}
-                            </div>
-                          )}
-                          {user.role === 'TECHNICIAN' && t.assignedTo && (
-                            <>
-                              <button className="ticket-action-btn progress" onClick={() => updateStatus(t.id, 'IN_PROGRESS')}>
-                                In Progress
-                              </button>
-                              <button className="ticket-action-btn resolve" onClick={() => updateStatus(t.id, 'RESOLVED')}>
-                                <Check size={16} />
-                                Resolve
-                              </button>
-                              <button className="ticket-action-btn close" onClick={() => updateStatus(t.id, 'CLOSED')}>
-                                Close
-                              </button>
-                            </>
-                          )}
-                        </div>
-
-                        <div className="ticket-comments">
-                          <h4>
-                            <MessageSquare size={16} style={{ marginRight: '8px' }} />
-                            Comments
-                          </h4>
-                          <div className="ticket-comment-input">
-                            <input 
-                              className="ticket-comment-field" 
-                              placeholder="Add a comment..." 
-                              value={newComments[t.id] || ''} 
-                              onChange={(e) => setNewComments(prev => ({ ...prev, [t.id]: e.target.value }))}
-                              onClick={(e) => e.stopPropagation()}
-                            />
-                            <button 
-                              className="ticket-comment-btn" 
-                              onClick={(e) => { e.stopPropagation(); addComment(t.id); }}
-                            >
-                              Add
-                            </button>
-                          </div>
-                          <div className="ticket-comments-list">
-                            {comments[t.id]?.map(c => (
-                              <div key={c.id} className="ticket-comment">
-                                <div className="ticket-comment-header">
-                                  <User size={16} className="ticket-comment-icon" />
-                                  <span className="ticket-comment-author">{c.author?.role === 'ADMIN' ? 'Admin' : c.author?.fullName}</span>
-                                </div>
-                                <p className="ticket-comment-content">{c.content}</p>
-                                {(c.author?.id === user.id || user.role === 'ADMIN') && (
-                                  <div className="ticket-comment-actions">
-                                    {c.author?.id === user.id && (
-                                      <>
-                                        <button 
-                                          className="ticket-comment-action-btn" 
-                                          onClick={(e) => { e.stopPropagation(); updateComment(t.id, c.id, prompt('Edit comment:', c.content)); }}
-                                        >
-                                          Edit
-                                        </button>
-                                        <button 
-                                          className="ticket-comment-action-btn delete" 
-                                          onClick={(e) => { e.stopPropagation(); deleteComment(t.id, c.id); }}
-                                        >
-                                          <Trash2 size={14} />
-                                        </button>
-                                      </>
-                                    )}
-                                  </div>
-                                )}
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
         </div>
+      </div>
     </div>
   );
 }
