@@ -1,6 +1,7 @@
 package com.sliit.smartcampus.service;
 
 import com.sliit.smartcampus.domain.Resource;
+import com.sliit.smartcampus.domain.ResourceStatus;
 import com.sliit.smartcampus.dto.ResourceRequest;
 import com.sliit.smartcampus.exception.NotFoundException;
 import com.sliit.smartcampus.repository.ResourceRepository;
@@ -13,6 +14,11 @@ public class ResourceService {
     public ResourceService(ResourceRepository repository) { this.repository = repository; }
 
     public List<Resource> findAll() { return repository.findAll(); }
+    
+    public List<Resource> findByFilters(String search, String type, String location, Integer minCapacity, ResourceStatus status) {
+        return repository.findByFilters(search, type, location, minCapacity, status);
+    }
+    
     public Resource findById(Long id) { return repository.findById(id).orElseThrow(() -> new NotFoundException("Resource not found")); }
 
     public Resource create(ResourceRequest request) {
