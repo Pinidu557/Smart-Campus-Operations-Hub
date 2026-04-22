@@ -172,7 +172,7 @@ export default function NotificationsPage() {
             }}
             title="Notification Preferences"
           >
-            <Settings size={18} />
+            <Settings size={18} color="#374151" />
           </button>
           {unreadCount > 0 && (
             <button 
