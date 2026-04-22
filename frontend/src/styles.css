@@ -2547,6 +2547,42 @@ textarea {
   flex-wrap: wrap;
 }
 
+.tickets-filter-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.tickets-search-wrapper {
+  position: relative;
+  min-width: 280px;
+}
+
+.tickets-search-icon {
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #9ca3af;
+  pointer-events: none;
+}
+
+.tickets-search-input {
+  width: 100%;
+  padding: 0.6rem 0.9rem 0.6rem 2.3rem;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  background: white;
+  font-size: 0.9rem;
+}
+
+.tickets-search-input:focus {
+  outline: none;
+  border-color: #059669;
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.12);
+}
+
 .tickets-filter-group {
   display: flex;
   align-items: center;
@@ -2572,6 +2608,25 @@ textarea {
   outline: none;
   border-color: #059669;
   box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.12);
+}
+
+@media (max-width: 760px) {
+  .tickets-filter-controls {
+    width: 100%;
+  }
+
+  .tickets-search-wrapper {
+    min-width: 100%;
+  }
+
+  .tickets-filter-group {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .tickets-filter-select {
+    min-width: 160px;
+  }
 }
 
 .tickets-empty {
