@@ -1,6 +1,7 @@
 package com.sliit.smartcampus.domain;
 
 import jakarta.persistence.*;
+import java.time.LocalDateTime;
 
 @Entity
 public class Ticket {
@@ -21,6 +22,7 @@ public class Ticket {
     private String preferredContact;
     @Enumerated(EnumType.STRING)
     private TicketStatus status;
+    private LocalDateTime createdAt;
     private String resolutionNotes;
     @Column(length = 10000)
     private String imageAttachment1;
@@ -48,6 +50,8 @@ public class Ticket {
     public void setPreferredContact(String preferredContact) { this.preferredContact = preferredContact; }
     public TicketStatus getStatus() { return status; }
     public void setStatus(TicketStatus status) { this.status = status; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
     public String getResolutionNotes() { return resolutionNotes; }
     public void setResolutionNotes(String resolutionNotes) { this.resolutionNotes = resolutionNotes; }
     public String getImageAttachment1() { return imageAttachment1; }
