@@ -89,7 +89,6 @@ textarea {
   border-radius: 10px;
   cursor: pointer;
   transition: background 0.2s;
-
 }
 
 .sidebar button:hover {
@@ -274,7 +273,10 @@ textarea {
   border-radius: 12px;
   font-size: 1rem;
   background: #f9fafb;
-  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    background 0.2s;
 }
 
 .input-wrapper input:focus {
@@ -298,7 +300,9 @@ textarea {
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s, transform 0.1s;
+  transition:
+    background 0.2s,
+    transform 0.1s;
 }
 
 .login-submit-btn:hover {
@@ -393,7 +397,9 @@ textarea {
   border: 1px solid white;
   padding: 0.5rem 1rem;
   border-radius: 8px;
-  transition: background 0.2s, color 0.2s;
+  transition:
+    background 0.2s,
+    color 0.2s;
   cursor: pointer;
 }
 
@@ -484,10 +490,10 @@ textarea {
   padding: 1rem 2rem;
   border-radius: 12px;
   font-weight: 600;
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
 }
-
-
 
 .student-hero-v2-visual img {
   width: 100%;
@@ -682,7 +688,7 @@ textarea {
   color: #0f172a;
 }
 
-.contact-info>p {
+.contact-info > p {
   line-height: 1.8;
   color: #475569;
   margin-bottom: 2rem;
@@ -779,7 +785,9 @@ textarea {
   background: rgb(235, 251, 243);
   border-radius: 16px;
   text-align: center;
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
   border: 1px solid #e2e8f0;
 }
 
@@ -1044,7 +1052,6 @@ textarea {
   list-style: none;
   padding: 0;
   margin: 0;
-
 }
 
 .student-about-care-block li {
@@ -1130,7 +1137,6 @@ textarea {
   background: #f4f7fb;
   display: flex;
   flex-direction: column;
-
 }
 
 .student-contact-hero {
@@ -1170,7 +1176,7 @@ textarea {
   color: #0f172a;
 }
 
-.student-contact-info>p {
+.student-contact-info > p {
   font-size: 1.125rem;
   line-height: 1.8;
   color: #475569;
@@ -1241,7 +1247,9 @@ textarea {
   background: #f8fafc;
   border-radius: 12px;
   font-size: 1rem;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
 }
 
 .student-contact-form input:focus,
@@ -1271,12 +1279,13 @@ textarea {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  transition: background 0.2s, transform 0.2s;
+  transition:
+    background 0.2s,
+    transform 0.2s;
 }
 
 .student-contact-submit:hover {
   background: #047857;
-
 }
 
 /* Bookings Page */
@@ -1421,7 +1430,10 @@ textarea {
   border-radius: 12px;
   font-size: 1rem;
   background: #f9fafb;
-  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    background 0.2s;
 }
 
 .booking-form-input:focus,
@@ -1461,18 +1473,23 @@ textarea {
 }
 
 .booking-submit-btn::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 0;
   left: -100%;
   width: 100%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.3),
+    transparent
+  );
   transition: left 0.6s;
 }
 
 .booking-submit-btn::after {
-  content: '';
+  content: "";
   position: absolute;
   top: 50%;
   left: 50%;
@@ -1481,7 +1498,9 @@ textarea {
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.2);
   transform: translate(-50%, -50%);
-  transition: width 0.6s, height 0.6s;
+  transition:
+    width 0.6s,
+    height 0.6s;
 }
 
 .booking-submit-btn:hover::before {
@@ -1530,7 +1549,7 @@ textarea {
 }
 
 .booking-message::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 0;
   left: 0;
@@ -1600,7 +1619,7 @@ textarea {
 }
 
 .booking-item::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 0;
   left: 0;
@@ -1760,7 +1779,7 @@ textarea {
 }
 
 .resource-card::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 0;
   left: 0;
@@ -1771,13 +1790,17 @@ textarea {
 }
 
 .resource-card::after {
-  content: '';
+  content: "";
   position: absolute;
   top: -50%;
   left: -50%;
   width: 200%;
   height: 200%;
-  background: radial-gradient(circle, rgba(5, 150, 105, 0.03) 0%, transparent 70%);
+  background: radial-gradient(
+    circle,
+    rgba(5, 150, 105, 0.03) 0%,
+    transparent 70%
+  );
   opacity: 0;
   transition: opacity 0.4s ease;
   pointer-events: none;
@@ -1811,13 +1834,17 @@ textarea {
 }
 
 .resource-card-icon::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.3) 0%, transparent 100%);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.3) 0%,
+    transparent 100%
+  );
   border-radius: 50%;
   opacity: 0;
   transition: opacity 0.3s ease;
@@ -1899,18 +1926,23 @@ textarea {
 }
 
 .resource-book-btn::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 0;
   left: -100%;
   width: 100%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.3),
+    transparent
+  );
   transition: left 0.6s;
 }
 
 .resource-book-btn::after {
-  content: '';
+  content: "";
   position: absolute;
   top: 50%;
   left: 50%;
@@ -1919,7 +1951,9 @@ textarea {
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.25);
   transform: translate(-50%, -50%);
-  transition: width 0.6s, height 0.6s;
+  transition:
+    width 0.6s,
+    height 0.6s;
 }
 
 .resource-book-btn:hover::before {
@@ -2011,7 +2045,7 @@ textarea {
 }
 
 .booking-form-card::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 0;
   left: 0;
@@ -2092,7 +2126,9 @@ textarea {
   outline: none;
   border-color: #059669;
   background: white;
-  box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.1), 0 4px 20px rgba(5, 150, 105, 0.15);
+  box-shadow:
+    0 0 0 4px rgba(5, 150, 105, 0.1),
+    0 4px 20px rgba(5, 150, 105, 0.15);
   transform: translateY(-2px);
 }
 
@@ -2118,7 +2154,11 @@ textarea {
   left: 0;
   right: 0;
   bottom: 0;
-  background: linear-gradient(135deg, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.5) 100%);
+  background: linear-gradient(
+    135deg,
+    rgba(0, 0, 0, 0.7) 0%,
+    rgba(0, 0, 0, 0.5) 100%
+  );
   backdrop-filter: blur(8px) saturate(1.2);
   display: flex;
   align-items: center;
@@ -2499,6 +2539,41 @@ textarea {
   color: #059669;
 }
 
+.tickets-list-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.tickets-filter-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.tickets-filter-label {
+  font-size: 0.9rem;
+  color: #374151;
+  font-weight: 600;
+}
+
+.tickets-filter-select {
+  padding: 0.6rem 0.9rem;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  background: white;
+  font-size: 0.9rem;
+  min-width: 180px;
+}
+
+.tickets-filter-select:focus {
+  outline: none;
+  border-color: #059669;
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.12);
+}
+
 .tickets-empty {
   display: flex;
   flex-direction: column;
@@ -2530,6 +2605,36 @@ textarea {
   border: 1px solid #e5e7eb;
   overflow: hidden;
   transition: all 0.2s;
+}
+
+.ticket-card.ticket-card-status-in-progress {
+  background: #f5f3ff;
+  border-color: #c4b5fd;
+}
+
+.ticket-card.ticket-card-status-in-progress .ticket-header {
+  background: #ede9fe;
+  border-bottom-color: #ddd6fe;
+}
+
+.ticket-card.ticket-card-status-resolved {
+  background: #ecfdf5;
+  border-color: #6ee7b7;
+}
+
+.ticket-card.ticket-card-status-resolved .ticket-header {
+  background: #d1fae5;
+  border-bottom-color: #a7f3d0;
+}
+
+.ticket-card.ticket-card-status-rejected {
+  background: #fef2f2;
+  border-color: #fca5a5;
+}
+
+.ticket-card.ticket-card-status-rejected .ticket-header {
+  background: #fee2e2;
+  border-bottom-color: #fecaca;
 }
 
 .ticket-card:hover {
@@ -3270,7 +3375,7 @@ textarea {
 
 .oauth-divider::before,
 .oauth-divider::after {
-  content: '';
+  content: "";
   flex: 1;
   height: 1px;
   background: #e2e8f0;
