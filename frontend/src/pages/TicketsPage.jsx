@@ -4,6 +4,7 @@ import { api } from "../api";
 import {
   AlertCircle,
   Clock,
+  Search,
   User,
   FileText,
   Image as ImageIcon,
@@ -62,11 +63,34 @@ export default function TicketsPage() {
   const [selectedTechnicians, setSelectedTechnicians] = useState({});
   const [resolutionNotes, setResolutionNotes] = useState({});
   const [statusFilter, setStatusFilter] = useState("ALL");
+  const [searchTerm, setSearchTerm] = useState("");
 
-  const filteredTickets =
+  const statusFilteredTickets =
     statusFilter === "ALL"
       ? tickets
       : tickets.filter((ticket) => ticket.status === statusFilter);
+
+  const filteredTickets = statusFilteredTickets.filter((ticket) => {
+    const query = searchTerm.trim().toLowerCase();
+    if (!query) return true;
+
+    const searchableText = [
+      ticket.title,
+      ticket.description,
+      ticket.category,
+      ticket.status,
+      ticket.resource?.name,
+      ticket.createdBy?.fullName,
+      ticket.createdBy?.email,
+      ticket.assignedTo?.fullName,
+      ticket.assignedTo?.email,
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+
+    return searchableText.includes(query);
+  });
 
   useEffect(() => {
     setTickets([]);
@@ -812,30 +836,45 @@ export default function TicketsPage() {
               <FileText size={20} className="tickets-list-icon" />
               {user.role === "ADMIN" ? "All Tickets" : "My Tickets"}
             </h3>
-            <div className="tickets-filter-group">
-              <label className="tickets-filter-label" htmlFor="ticket-status-filter">
-                Filter by status
-              </label>
-              <select
-                id="ticket-status-filter"
-                className="tickets-filter-select"
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-              >
-                <option value="ALL">All</option>
-                <option value="OPEN">Open</option>
-                <option value="IN_PROGRESS">In Progress</option>
-                <option value="RESOLVED">Resolved</option>
-                <option value="CLOSED">Closed</option>
-                <option value="REJECTED">Rejected</option>
-              </select>
+            <div className="tickets-filter-controls">
+              <div className="tickets-search-wrapper">
+                <Search size={16} className="tickets-search-icon" />
+                <input
+                  type="text"
+                  className="tickets-search-input"
+                  placeholder="Search title, description, status, assigned..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
+              </div>
+              <div className="tickets-filter-group">
+                <label
+                  className="tickets-filter-label"
+                  htmlFor="ticket-status-filter"
+                >
+                  Filter by status
+                </label>
+                <select
+                  id="ticket-status-filter"
+                  className="tickets-filter-select"
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                >
+                  <option value="ALL">All</option>
+                  <option value="OPEN">Open</option>
+                  <option value="IN_PROGRESS">In Progress</option>
+                  <option value="RESOLVED">Resolved</option>
+                  <option value="CLOSED">Closed</option>
+                  <option value="REJECTED">Rejected</option>
+                </select>
+              </div>
             </div>
           </div>
 
           {filteredTickets.length === 0 ? (
             <div className="tickets-empty">
               <AlertCircle size={48} className="tickets-empty-icon" />
-              <p>No tickets found for selected status</p>
+              <p>No tickets found for selected filters</p>
             </div>
           ) : (
             <div className="tickets-list">
