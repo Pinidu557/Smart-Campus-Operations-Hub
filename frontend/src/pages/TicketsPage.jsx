@@ -40,7 +40,11 @@ export default function TicketsPage() {
   const [selectedTechnicians, setSelectedTechnicians] = useState({});
   const [resolutionNotes, setResolutionNotes] = useState({});
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    setTickets([]);
+    setComments({});
+    load();
+  }, [user]);
   const load = async () => {
     setResources(await api('/resources'));
     const ticketsData = await api('/tickets');

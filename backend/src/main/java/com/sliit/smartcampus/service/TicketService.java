@@ -29,8 +29,11 @@ public class TicketService {
     }
 
     public List<Ticket> getTickets(AppUser currentUser) {
+        System.out.println("Getting tickets for user: " + currentUser.getEmail() + ", role: " + currentUser.getRole() + ", id: " + currentUser.getId());
         if (currentUser.getRole() == Role.ADMIN || currentUser.getRole() == Role.TECHNICIAN) return ticketRepository.findAll();
-        return ticketRepository.findByCreatedBy(currentUser);
+        List<Ticket> userTickets = ticketRepository.findByCreatedBy(currentUser);
+        System.out.println("Found " + userTickets.size() + " tickets for user " + currentUser.getEmail());
+        return userTickets;
     }
 
     public Ticket create(TicketRequest request, AppUser currentUser) {

@@ -17,6 +17,15 @@ public class DataInitializer {
                 userRepository.save(new AppUser("user@campus.local", encoder.encode("user123"), "Student User", Role.USER));
                 userRepository.save(new AppUser("tech@campus.local", encoder.encode("tech123"), "Technician Staff", Role.TECHNICIAN));
             }
+
+            // Backward compatibility for old rows created before UserStatus was introduced.
+            userRepository.findAll().forEach(user -> {
+                if (user.getStatus() == null) {
+                    user.setStatus(UserStatus.ACTIVE);
+                    userRepository.save(user);
+                }
+            });
+
             if (resourceRepository.count() == 0) {
                 Resource r1 = new Resource();
                 r1.setName("Main Lecture Hall A"); r1.setType("LECTURE_HALL"); r1.setCapacity(180); r1.setLocation("Block A"); r1.setAvailabilityWindow("08:00-18:00"); r1.setStatus(ResourceStatus.ACTIVE);
