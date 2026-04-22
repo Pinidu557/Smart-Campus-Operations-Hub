@@ -67,7 +67,7 @@ public class TicketService {
         ticket.setStatus(request.status());
         ticket.setResolutionNotes(request.resolutionNotes());
         Ticket saved = ticketRepository.save(ticket);
-        notificationService.notify(saved.getCreatedBy(), "Ticket #" + saved.getId() + " status changed to " + saved.getStatus());
+        notificationService.notify(saved.getCreatedBy(), "Ticket #" + saved.getId() + " status changed to " + saved.getStatus(), NotificationService.NotificationType.TICKET_STATUS);
         return saved;
     }
 
@@ -98,7 +98,7 @@ public class TicketService {
         comment.setContent(request.content());
         comment.setCreatedAt(LocalDateTime.now());
         TicketComment saved = commentRepository.save(comment);
-        notificationService.notify(ticket.getCreatedBy(), "New comment on ticket #" + ticket.getId());
+        notificationService.notify(ticket.getCreatedBy(), "New comment on ticket #" + ticket.getId(), NotificationService.NotificationType.COMMENT);
         return saved;
     }
 

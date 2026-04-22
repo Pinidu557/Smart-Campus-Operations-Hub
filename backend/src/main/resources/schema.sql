@@ -105,3 +105,23 @@ SET @ticket_created_at_ddl := IF(
 PREPARE ticket_created_at_stmt FROM @ticket_created_at_ddl;
 EXECUTE ticket_created_at_stmt;
 DEALLOCATE PREPARE ticket_created_at_stmt;
+-- Migration: Add notification columns
+-- Note: Run these commands manually if columns don't exist:
+-- ALTER TABLE notification ADD COLUMN type varchar(50);
+-- ALTER TABLE notification ADD COLUMN title varchar(255);
+-- ALTER TABLE notification ADD COLUMN related_entity_type varchar(50);
+-- ALTER TABLE notification ADD COLUMN related_entity_id bigint;
+
+create table if not exists notification_preferences (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  user_id bigint not null,
+  booking_enabled boolean default true,
+  ticket_status_enabled boolean default true,
+  comment_enabled boolean default true,
+  constraint fk_notification_preferences_user foreign key (user_id) references app_user(id),
+  constraint uk_notification_preferences_user unique (user_id)
+);
+
+-- Migration: Add status column to app_user table
+-- Note: Run this command manually if column doesn't exist:
+-- ALTER TABLE app_user ADD COLUMN status varchar(50) DEFAULT 'ACTIVE';
