@@ -1,5 +1,6 @@
 package com.sliit.smartcampus.controller;
 
+import com.sliit.smartcampus.domain.ResourceStatus;
 import com.sliit.smartcampus.dto.ResourceRequest;
 import com.sliit.smartcampus.service.ResourceService;
 import jakarta.validation.Valid;
@@ -15,7 +16,21 @@ public class ResourceController {
     public ResourceController(ResourceService service) { this.service = service; }
 
     @GetMapping
-    public ResponseEntity<?> getAll() { return ResponseEntity.ok(service.findAll()); }
+    public ResponseEntity<?> getAll(
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) String type,
+            @RequestParam(required = false) String location,
+            @RequestParam(required = false) Integer minCapacity,
+            @RequestParam(required = false) ResourceStatus status
+    ) {
+        // If no filters are provided, return all resources
+        if (search == null && type == null && location == null && minCapacity == null && status == null) {
+            return ResponseEntity.ok(service.findAll());
+        }
+        
+        // Apply filters
+        return ResponseEntity.ok(service.findByFilters(search, type, location, minCapacity, status));
+    }
     
     @GetMapping("/{id}")
     public ResponseEntity<?> getById(@PathVariable(value = "id") Long id) { return ResponseEntity.ok(service.findById(id)); }

@@ -22,6 +22,11 @@ public class ResourceService {
     }
 
     public List<Resource> findAll() { return repository.findAll(); }
+    
+    public List<Resource> findByFilters(String search, String type, String location, Integer minCapacity, ResourceStatus status) {
+        return repository.findByFilters(search, type, location, minCapacity, status);
+    }
+    
     public Resource findById(Long id) { return repository.findById(id).orElseThrow(() -> new NotFoundException("Resource not found")); }
 
     public Resource create(ResourceRequest request) {

@@ -5,7 +5,13 @@ import { api } from "../api";
 export default function AdminResourcesPage() {
   const { user } = useContext(AppContext);
   const [resources, setResources] = useState([]);
-  const [filter, setFilter] = useState("");
+  const [filters, setFilters] = useState({
+    search: "",
+    type: "",
+    location: "",
+    minCapacity: "",
+    status: ""
+  });
   const [error, setError] = useState("");
   const [editingResource, setEditingResource] = useState(null);
   const [showForm, setShowForm] = useState(false);
@@ -26,11 +32,9 @@ export default function AdminResourcesPage() {
   });
 
   useEffect(() => {
-    load();
+    loadResources();
   }, []);
   
-  const load = async () =>
-    setResources(await api("/resources"));
 
   const submit = async (event) => {
     event.preventDefault();
@@ -65,7 +69,7 @@ export default function AdminResourcesPage() {
       
       resetForm();
       setShowForm(false);
-      await load();
+      await loadResources();
     } catch (err) {
       setError(err.message || "Failed to save resource");
     }
@@ -234,20 +238,33 @@ export default function AdminResourcesPage() {
     if (!confirm("Are you sure you want to delete this resource?")) return;
     try {
       await api(`/resources/${id}`, { method: "DELETE" });
-      await load();
+      await loadResources();
     } catch (err) {
       setError(err.message || "Failed to delete resource");
     }
   };
 
-  const filtered = resources.filter(
-    (r) =>
-      !filter ||
-      [r.name, r.type, r.location, r.status]
-        .join(" ")
-        .toLowerCase()
-        .includes(filter.toLowerCase()),
-  );
+  const loadResources = async () => {
+    try {
+      // Build query parameters
+      const params = new URLSearchParams();
+      if (filters.search) params.append('search', filters.search);
+      if (filters.type) params.append('type', filters.type);
+      if (filters.location) params.append('location', filters.location);
+      if (filters.minCapacity) params.append('minCapacity', filters.minCapacity);
+      if (filters.status) params.append('status', filters.status);
+      
+      const url = params.toString() ? `/resources?${params.toString()}` : '/resources';
+      const response = await api(url);
+      setResources(response);
+    } catch (err) {
+      setError(err.message || "Failed to load resources");
+    }
+  };
+  
+  useEffect(() => {
+    loadResources();
+  }, [filters]);
 
   return (
     <div>
@@ -274,21 +291,134 @@ export default function AdminResourcesPage() {
         </button>
       </div>
       
-      <div style={{ marginBottom: "1.5rem" }}>
-        <input
-          placeholder="Filter by name, type, location..."
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-          style={{
-            width: "100%",
-            padding: "0.875rem 1rem",
-            border: "1px solid #e5e7eb",
-            borderRadius: "12px",
-            fontSize: "1rem",
-            background: "#f9fafb",
-            transition: "border-color 0.2s, box-shadow 0.2s"
-          }}
-        />
+      <div style={{ marginBottom: "2rem" }}>
+        <div style={{
+          background: "white",
+          borderRadius: "12px",
+          padding: "1.5rem",
+          boxShadow: "0 4px 24px rgba(15, 23, 42, 0.08)",
+          border: "1px solid #e5e7eb"
+        }}>
+          <div style={{ marginBottom: "1rem" }}>
+            <h3 style={{ margin: "0 0 1rem 0", color: "#374151", fontSize: "1.1rem", fontWeight: "600" }}>Filter Resources</h3>
+            <input
+              placeholder="Search by name, type, or location..."
+              value={filters.search}
+              onChange={(e) => setFilters(prev => ({ ...prev, search: e.target.value }))}
+              style={{
+                width: "100%",
+                padding: "0.75rem 1rem",
+                border: "1px solid #e5e7eb",
+                borderRadius: "8px",
+                fontSize: "0.95rem",
+                background: "#f9fafb",
+                transition: "border-color 0.2s, box-shadow 0.2s"
+              }}
+            />
+          </div>
+          
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "1rem" }}>
+            <div>
+              <label style={{ display: "block", marginBottom: "0.5rem", fontWeight: "500", color: "#374151", fontSize: "0.9rem" }}>Type</label>
+              <select
+                value={filters.type}
+                onChange={(e) => setFilters(prev => ({ ...prev, type: e.target.value }))}
+                style={{
+                  width: "100%",
+                  padding: "0.75rem",
+                  border: "1px solid #e5e7eb",
+                  borderRadius: "8px",
+                  fontSize: "0.95rem",
+                  background: "#f9fafb"
+                }}
+              >
+                <option value="">All Types</option>
+                <option value="Lecture Hall">Lecture Hall</option>
+                <option value="Computer Lab">Computer Lab</option>
+                <option value="Meeting Room">Meeting Room</option>
+                <option value="Auditorium">Auditorium</option>
+                <option value="Library">Library</option>
+                <option value="Sports Facility">Sports Facility</option>
+              </select>
+            </div>
+            
+            <div>
+              <label style={{ display: "block", marginBottom: "0.5rem", fontWeight: "500", color: "#374151", fontSize: "0.9rem" }}>Location</label>
+              <input
+                type="text"
+                placeholder="Filter by location..."
+                value={filters.location}
+                onChange={(e) => setFilters(prev => ({ ...prev, location: e.target.value }))}
+                style={{
+                  width: "100%",
+                  padding: "0.75rem",
+                  border: "1px solid #e5e7eb",
+                  borderRadius: "8px",
+                  fontSize: "0.95rem",
+                  background: "#f9fafb"
+                }}
+              />
+            </div>
+            
+            <div>
+              <label style={{ display: "block", marginBottom: "0.5rem", fontWeight: "500", color: "#374151", fontSize: "0.9rem" }}>Min Capacity</label>
+              <input
+                type="number"
+                min="1"
+                placeholder="Minimum capacity..."
+                value={filters.minCapacity}
+                onChange={(e) => setFilters(prev => ({ ...prev, minCapacity: e.target.value }))}
+                style={{
+                  width: "100%",
+                  padding: "0.75rem",
+                  border: "1px solid #e5e7eb",
+                  borderRadius: "8px",
+                  fontSize: "0.95rem",
+                  background: "#f9fafb"
+                }}
+              />
+            </div>
+            
+            <div>
+              <label style={{ display: "block", marginBottom: "0.5rem", fontWeight: "500", color: "#374151", fontSize: "0.9rem" }}>Status</label>
+              <select
+                value={filters.status}
+                onChange={(e) => setFilters(prev => ({ ...prev, status: e.target.value }))}
+                style={{
+                  width: "100%",
+                  padding: "0.75rem",
+                  border: "1px solid #e5e7eb",
+                  borderRadius: "8px",
+                  fontSize: "0.95rem",
+                  background: "#f9fafb"
+                }}
+              >
+                <option value="">All Status</option>
+                <option value="ACTIVE">Active</option>
+                <option value="OUT_OF_SERVICE">Out of Service</option>
+              </select>
+            </div>
+          </div>
+          
+          <div style={{ display: "flex", gap: "1rem", marginTop: "1rem" }}>
+            <button
+              onClick={() => setFilters({ search: "", type: "", location: "", minCapacity: "", status: "" })}
+              style={{
+                padding: "0.5rem 1rem",
+                background: "#f3f4f6",
+                color: "#374151",
+                border: "1px solid #e5e7eb",
+                borderRadius: "6px",
+                fontSize: "0.9rem",
+                fontWeight: "500",
+                cursor: "pointer",
+                transition: "background 0.2s"
+              }}
+            >
+              Clear Filters
+            </button>
+          </div>
+        </div>
       </div>
       
       <div style={{ marginBottom: "2rem" }}>
@@ -375,7 +505,7 @@ export default function AdminResourcesPage() {
               </tr>
             </thead>
             <tbody>
-              {filtered.map((r, index) => (
+              {resources.map((r, index) => (
                 <tr key={r.id} style={{
                   borderBottom: "1px solid #f1f5f9",
                   transition: "background 0.2s ease"
