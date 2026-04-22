@@ -125,6 +125,22 @@ export default function AdminResourcesPage() {
     }));
   };
   
+  const formatResourceType = (type) => {
+    const typeMap = {
+      'LECTURE_HALL': 'Lecture Hall',
+      'LAB': 'Computer Lab',
+      'MEETING_ROOM': 'Meeting Room',
+      'AUDITORIUM': 'Auditorium',
+      'LIBRARY': 'Library',
+      'SPORTS_FACILITY': 'Sports Facility',
+      'EQUIPMENT': 'Equipment',
+      'CLASSROOM': 'Classroom',
+      'SEMINAR_ROOM': 'Seminar Room',
+      'WORKSHOP': 'Workshop'
+    };
+    return typeMap[type] || type;
+  };
+
   const formatAvailability = (availabilityWindow) => {
     if (!availabilityWindow) return "Not specified";
     
@@ -333,12 +349,16 @@ export default function AdminResourcesPage() {
                 }}
               >
                 <option value="">All Types</option>
-                <option value="Lecture Hall">Lecture Hall</option>
-                <option value="Computer Lab">Computer Lab</option>
-                <option value="Meeting Room">Meeting Room</option>
-                <option value="Auditorium">Auditorium</option>
-                <option value="Library">Library</option>
-                <option value="Sports Facility">Sports Facility</option>
+                <option value="LECTURE_HALL">Lecture Hall</option>
+                <option value="LAB">Computer Lab</option>
+                <option value="MEETING_ROOM">Meeting Room</option>
+                <option value="AUDITORIUM">Auditorium</option>
+                <option value="LIBRARY">Library</option>
+                <option value="SPORTS_FACILITY">Sports Facility</option>
+                <option value="EQUIPMENT">Equipment</option>
+                <option value="CLASSROOM">Classroom</option>
+                <option value="SEMINAR_ROOM">Seminar Room</option>
+                <option value="WORKSHOP">Workshop</option>
               </select>
             </div>
             
@@ -524,7 +544,7 @@ export default function AdminResourcesPage() {
                   <td style={{
                     padding: "1rem",
                     color: "#6b7280"
-                  }}>{r.type}</td>
+                  }}>{formatResourceType(r.type)}</td>
                   <td style={{
                     padding: "1rem",
                     color: "#6b7280"
@@ -692,8 +712,7 @@ export default function AdminResourcesPage() {
                 
                 <div>
                   <label style={{ display: "block", marginBottom: "0.5rem", fontWeight: "600", color: "#374151", fontSize: "0.9rem" }}>Type</label>
-                  <input
-                    placeholder="Specify resource type (e.g., Lecture Hall, Computer Lab, Meeting Room)"
+                  <select
                     value={form.type}
                     onChange={(e) => {
                       const value = e.target.value;
@@ -710,7 +729,19 @@ export default function AdminResourcesPage() {
                       background: "#f9fafb",
                       transition: "border-color 0.2s"
                     }}
-                  />
+                  >
+                    <option value="">Select Resource Type</option>
+                    <option value="LECTURE_HALL">Lecture Hall</option>
+                    <option value="LAB">Computer Lab</option>
+                    <option value="MEETING_ROOM">Meeting Room</option>
+                    <option value="AUDITORIUM">Auditorium</option>
+                    <option value="LIBRARY">Library</option>
+                    <option value="SPORTS_FACILITY">Sports Facility</option>
+                    <option value="EQUIPMENT">Equipment</option>
+                    <option value="CLASSROOM">Classroom</option>
+                    <option value="SEMINAR_ROOM">Seminar Room</option>
+                    <option value="WORKSHOP">Workshop</option>
+                  </select>
                   {fieldErrors.type && (
                     <div style={{
                       color: "#dc2626",
