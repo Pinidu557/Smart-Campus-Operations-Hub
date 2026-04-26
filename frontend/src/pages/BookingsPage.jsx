@@ -176,6 +176,18 @@ export default function BookingsPage() {
     }
   };
 
+  const deleteBooking = async (bookingId) => {
+    if (window.confirm('Are you sure want to delete this cancelled booking?')) {
+      try {
+        await api(`/bookings/${bookingId}`, { method: 'DELETE' });
+        load(); // Refresh bookings list
+      } catch (err) {
+        console.error('Error deleting booking:', err);
+        alert('Failed to delete booking. Please try again.');
+      }
+    }
+  };
+
   const getStatusBadge = (status) => {
     const styles = {
       PENDING: 'bg-yellow-100 text-yellow-800',
@@ -514,6 +526,12 @@ export default function BookingsPage() {
                               <button className="booking-action-btn cancel" onClick={() => cancelBooking(b.id)}>
                                 <Trash2 size={16} />
                                 Cancel
+                              </button>
+                            )}
+                            {b.status === 'CANCELLED' && (user.role === 'ADMIN' || user.email === b.requestedBy?.email) && (
+                              <button className="booking-action-btn delete" onClick={() => deleteBooking(b.id)}>
+                                <Trash2 size={16} />
+                                Delete
                               </button>
                             )}
                           </div>

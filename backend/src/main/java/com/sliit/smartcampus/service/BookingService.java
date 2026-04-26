@@ -93,4 +93,20 @@ public class BookingService {
         notificationService.notify(saved.getRequestedBy(), "Booking #" + saved.getId() + " was cancelled");
         return saved;
     }
+
+    public void delete(Long id, AppUser currentUser) {
+        Booking booking = bookingRepository.findById(id).orElseThrow(() -> new NotFoundException("Booking not found"));
+        
+        // Only allow deletion of cancelled bookings
+        if (booking.getStatus() != BookingStatus.CANCELLED) {
+            throw new BadRequestException("Only cancelled bookings can be deleted");
+        }
+        
+        // Only admin or the booking owner can delete
+        if (!booking.getRequestedBy().getId().equals(currentUser.getId()) && currentUser.getRole() != Role.ADMIN) {
+            throw new BadRequestException("You cannot delete this booking");
+        }
+        
+        bookingRepository.delete(booking);
+    }
 }
