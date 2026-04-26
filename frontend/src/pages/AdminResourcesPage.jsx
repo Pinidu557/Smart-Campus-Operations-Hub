@@ -106,10 +106,10 @@ export default function AdminResourcesPage() {
   };
   
   const validateType = (value) => {
-    const hasInvalidChars = /[^a-zA-Z0-9\s]/.test(value);
+    const hasInvalidChars = /[^a-zA-Z0-9\s_]/.test(value);
     setFieldErrors(prev => ({
       ...prev,
-      type: hasInvalidChars ? "Invalid characters detected. Only letters, numbers, and spaces allowed." : ""
+      type: hasInvalidChars ? "Invalid characters detected. Only letters, numbers, spaces, and underscores allowed." : ""
     }));
   };
   
