@@ -41,4 +41,11 @@ public class BookingController {
         AppUser currentUser = SecurityUtils.getCurrentUser(userRepository);
         return ResponseEntity.ok(service.cancel(id, currentUser));
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> delete(@PathVariable(value = "id") Long id) {
+        AppUser currentUser = SecurityUtils.getCurrentUser(userRepository);
+        service.delete(id, currentUser);
+        return ResponseEntity.noContent().build();
+    }
 }

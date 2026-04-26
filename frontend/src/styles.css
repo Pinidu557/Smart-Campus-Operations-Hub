@@ -1750,6 +1750,16 @@ textarea {
   color: #1f2937;
 }
 
+.booking-action-btn.delete {
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.booking-action-btn.delete:hover {
+  background: #dc2626;
+  color: white;
+}
+
 /* Resources Grid */
 .resources-grid {
   display: grid;
